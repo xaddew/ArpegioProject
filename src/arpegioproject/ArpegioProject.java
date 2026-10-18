@@ -5,6 +5,7 @@ public class ArpegioProject {
 
     public static void main(String[] args) {
         System.out.println("hola galois");
+        System.out.println("Kri lolcow");
     }
     
 }
