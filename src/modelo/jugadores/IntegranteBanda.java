@@ -13,7 +13,7 @@ public abstract class IntegranteBanda {
     private boolean enSuelo;
     private boolean rescatado;
 
-    public IntegranteBanda(String nombre, int vida, int posX, int posY, int ancho, int alto, int velocidadX, int velocidadY, boolean enSuelo, boolean rescatado) {
+    public IntegranteBanda(String nombre, int vida, int posX, int posY, boolean rescatado) {
         this.setNombre(nombre);
         this.setVida(vida);
         this.setPosX(posX);
