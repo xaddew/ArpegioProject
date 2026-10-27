@@ -1,13 +1,26 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package modelo.jugadores;
 
-/**
- *
- * @author Chris
- */
-public class Pianista {
+
+public class Pianista extends IntegranteBanda {
+
+    public Pianista(int posX, int posY) {
+        super("Pianista", 3, posX, posY, true);
+    }
+
+    @Override
+    public void mover() {
+        this.setPosX(this.getPosX() + this.getPosY());
+        
+        if(this.getPosX() < 0) {
+            this.setPosX(0);
+        }
+        
+        if(this.getPosX() > 800 - this.getAncho()) {
+            this.setPosX(800 - this.getAncho());
+        }
+    }
+    
+
+    
     
 }
