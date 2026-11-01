@@ -1,7 +1,11 @@
 package modelo.jugadores;
 
+import modelo.combate.Proyectil;
+
 
 public class Pianista extends IntegranteBanda {
+    
+    private int direccion = 1;
 
     public Pianista(int posX, int posY) {
         super("Pianista", 3, posX, posY, true);
@@ -9,6 +13,13 @@ public class Pianista extends IntegranteBanda {
 
     @Override
     public void mover() {
+        
+        if(this.getVelocidadX() > 0) {  //if solamente para determinar el cambio de dirección
+            this.direccion = 1;
+        } else if (this.getVelocidadX() < 0) {
+            this.direccion = -1;
+        }
+        
         this.setPosX(this.getPosX() + this.getVelocidadX());  //el set modifica la pos horizontal, se obtiene la pos y la vel las cuales si suman va a la der y si es negativa a la izq
         
         if(this.getPosX() < 0) {    //este if sirve para frenar al jugador si trata de caminar más del borde limitado de la pantalla
@@ -19,4 +30,21 @@ public class Pianista extends IntegranteBanda {
             this.setPosX(800 - this.getAncho());        //se trata de que el jugador no salga de esos limites de 800px
         }
     }
+    
+    public Proyectil disparar() {
+        int origenX;
+        int origenY = this.getPosY() + (this.getAlto() / 2) - 3;
+        int velocidadProyectilX;
+        
+        if(this.direccion >= 0) {
+            origenX = this.getPosX() + this.getAlto();
+            velocidadProyectilX = 12;
+        }
+        else {
+            origenX = this.getPosX() - 15;
+            velocidadProyectilX = -12;
+        }
+        return null; //modificar
+    }
+    
 }

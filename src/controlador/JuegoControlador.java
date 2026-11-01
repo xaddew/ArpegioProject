@@ -46,16 +46,20 @@ public class JuegoControlador implements KeyListener, ActionListener {
     @Override
     public void keyPressed(KeyEvent e) {
         int codigo = e.getKeyCode();
-        if(codigo == KeyEvent.VK_LEFT || codigo == KeyEvent.VK_A) {
+        if(codigo == KeyEvent.VK_LEFT || codigo == KeyEvent.VK_A) {     //botones de izquierda
             izquierda = true;
         }
         
-        if(codigo == KeyEvent.VK_RIGHT || codigo == KeyEvent.VK_D) {
+        if(codigo == KeyEvent.VK_RIGHT || codigo == KeyEvent.VK_D) {    //botones de derecha
             derecha = true;
         }
         
-        if(codigo == KeyEvent.VK_W || codigo == KeyEvent.VK_UP) {
+        if(codigo == KeyEvent.VK_W || codigo == KeyEvent.VK_UP) {   //botones de salto
             pianista.saltar();
+        }
+        
+        if(codigo == KeyEvent.VK_Z || codigo == KeyEvent.VK_J) {
+            pianista.disparar();
         }
     }
     

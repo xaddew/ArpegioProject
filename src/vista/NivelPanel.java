@@ -4,6 +4,7 @@ import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Graphics2D;         //componentes graficos
 import javax.swing.JPanel;          //trae el componente de interfaz grafica
+import modelo.combate.Proyectil;
 import modelo.jugadores.Pianista;
 
 public class NivelPanel extends JPanel {
@@ -32,6 +33,9 @@ public class NivelPanel extends JPanel {
             g2d.setColor((Color.WHITE));
             g2d.fillRect(pianista.getPosX() + 5, pianista.getPosY() + 10, 30, 10);
         }
+        
+        g2d.setColor(Color.YELLOW);
+
     }
     
     public int getAltoSuelo() {
