@@ -22,7 +22,7 @@ public class Proyectil {
         this.velocidadY = velocidadY;
         this.danio = danio;
         this.tipo = tipo;
-        this.activo = true;
+        this.activo = true; //el proyectil depende de un true para que el controlador no lo borre al instante
     }
     
     public void mover() {

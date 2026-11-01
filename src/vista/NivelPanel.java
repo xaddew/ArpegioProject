@@ -13,7 +13,7 @@ public class NivelPanel extends JPanel {
     private Pianista pianista;
     private ArrayList<Proyectil> proyectiles = new ArrayList<>();
     private final int ALTO_SUELO = 450; //este atributo es la linea Y, donde comienza el suelo
-    /*final es como decirle al atributo que será fijo siempre, la constante 450 no se modifica nunca*/   
+    /*final: es como decirle al atributo que será fijo siempre, la constante 450 no se modifica nunca*/   
     
     public NivelPanel(Pianista pianista) {
         this.pianista = pianista;
@@ -22,7 +22,7 @@ public class NivelPanel extends JPanel {
     }
     
     public void actualizarProyectiles(ArrayList<Proyectil> proyectiles) {
-        this.proyectiles = proyectiles;
+        this.proyectiles = proyectiles; //obtenemos el arraylist cargado desde el controlador
     }
 
     @Override
@@ -54,10 +54,10 @@ public class NivelPanel extends JPanel {
             Proyectil p = proyectiles.get(i);
             if(p != null && p.isActivo()) {
                 g2d.setColor(Color.BLUE);
-                g2d.fillRect(p.getPosX(), p.getPosY(), p.getAncho(), p.getAlto());
+                g2d.fillRect(p.getPosX(), p.getPosY(), p.getAncho(), p.getAlto());  //relleno del pryectil
                 
                 g2d.setColor(Color.WHITE);
-                g2d.drawRect(p.getPosX(), p.getPosY(), p.getAncho(), p.getAlto());
+                g2d.drawRect(p.getPosX(), p.getPosY(), p.getAncho(), p.getAlto());  //borde blanco para constrastar (por mientras)
             }
         }
     }

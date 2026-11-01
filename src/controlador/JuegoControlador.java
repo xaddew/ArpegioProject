@@ -18,9 +18,9 @@ public class JuegoControlador implements KeyListener, ActionListener {
     private NivelPanel nivelPanel;
     private Timer gameLoop;
     
-    private ArrayList<Proyectil> proyectiles = new ArrayList<>();
+    private ArrayList<Proyectil> proyectiles = new ArrayList<>();   //usamos el arraylist para gestionar los proyectiles activos en pantalla
     
-    private boolean izquierda = false;      //la implementación de estos booleans me fixean el error de intercambio de
+    private boolean izquierda = false;      //la implementación de estos booleans me fixean el error de
     private boolean derecha = false;        //intercambio de velocidad al anternar entre izq y der
 
     public JuegoControlador(Pianista pianista, NivelPanel nivelPanel) {
@@ -36,7 +36,7 @@ public class JuegoControlador implements KeyListener, ActionListener {
     
     @Override
     public void actionPerformed(ActionEvent e) {
-        if(izquierda & !derecha) {
+        if(izquierda && !derecha) {
             pianista.setVelocidadX(-5);
         } else if(derecha && !izquierda) {
             pianista.setVelocidadX(5);
@@ -46,17 +46,18 @@ public class JuegoControlador implements KeyListener, ActionListener {
         
         pianista.mover();
         pianista.aplicarGravedad(nivelPanel.getAltoSuelo());
+        //este for me permite recorrer el arraylist para mover cada proyectil y borrar los inactivos
         for(int i = 0; i < proyectiles.size(); i++) {
             Proyectil p = proyectiles.get(i);
             p.mover();
             
             if(!p.isActivo()) {
-                proyectiles.remove(i);
-                i--;
+                proyectiles.remove(i);  //se saca del arraylist si salio de la pantalla
+                i--;                    //y se resta el indice para no saltarse la sgte pos al borrar
             }
         }
-        nivelPanel.actualizarProyectiles(proyectiles);
-        nivelPanel.repaint();
+        nivelPanel.actualizarProyectiles(proyectiles);  //se manda la lista actualizada al panel
+        nivelPanel.repaint();                           //y lo redibuja en pantalla
     }
     
     @Override
@@ -75,9 +76,9 @@ public class JuegoControlador implements KeyListener, ActionListener {
             pianista.saltar();
         }
         
-        if(codigo == KeyEvent.VK_Z || codigo == KeyEvent.VK_J) {
+        if(codigo == KeyEvent.VK_Z || codigo == KeyEvent.VK_J) {    //botones de disparo
             Proyectil nuevoProyectil = pianista.disparar();
-            proyectiles.add(nuevoProyectil);
+            proyectiles.add(nuevoProyectil);         //se agrega el nuevo proyectil retornado al arraylist
         }
     }
     
