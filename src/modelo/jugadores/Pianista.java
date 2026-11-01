@@ -33,7 +33,7 @@ public class Pianista extends IntegranteBanda {
     
     public Proyectil disparar() {
         int origenX;
-        int origenY = this.getPosY() + (this.getAlto() / 2) - 3;
+        int origenY = this.getPosY() + (this.getAlto() / 2) - 4;
         int velocidadProyectilX;
         
         if(this.direccion >= 0) {
@@ -41,10 +41,9 @@ public class Pianista extends IntegranteBanda {
             velocidadProyectilX = 12;
         }
         else {
-            origenX = this.getPosX() - 15;
+            origenX = this.getPosX() - 20;
             velocidadProyectilX = -12;
         }
-        return null; //modificar
+        return new Proyectil(origenX, origenY, 20, 8, velocidadProyectilX, 0, 1, "NotaMusical"); //modificar
     }
-    
 }

@@ -13,7 +13,7 @@ public class Proyectil {
     private String tipo;
     private boolean activo;
 
-    public Proyectil(int posX, int posY, int ancho, int alto, int velocidadX, int velocidadY, int danio, String tipo, boolean activo) {
+    public Proyectil(int posX, int posY, int ancho, int alto, int velocidadX, int velocidadY, int danio, String tipo) {
         this.posX = posX;
         this.posY = posY;
         this.ancho = ancho;
@@ -22,7 +22,7 @@ public class Proyectil {
         this.velocidadY = velocidadY;
         this.danio = danio;
         this.tipo = tipo;
-        this.activo = activo;
+        this.activo = true;
     }
     
     public void mover() {
@@ -106,8 +106,5 @@ public class Proyectil {
         this.activo = activo;
     }
 
-    
-    
-    
-    
+   
 }
