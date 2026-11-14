@@ -22,6 +22,8 @@ public class JuegoControlador implements KeyListener, ActionListener {
     
     private boolean izquierda = false;      //la implementación de estos booleans me fixean el error de
     private boolean derecha = false;        //intercambio de velocidad al anternar entre izq y der
+    
+    private boolean disparoMantenido = false;   //para evitar ráfaga de disparo al mantener el botón
 
     public JuegoControlador(Pianista pianista, NivelPanel nivelPanel) {
         this.pianista = pianista;
@@ -37,15 +39,17 @@ public class JuegoControlador implements KeyListener, ActionListener {
     @Override
     public void actionPerformed(ActionEvent e) {
         if(izquierda && !derecha) {
-            pianista.setVelocidadX(-5);
+            pianista.setVelocidadX(-4);
         } else if(derecha && !izquierda) {
-            pianista.setVelocidadX(5);
+            pianista.setVelocidadX(4);
         } else {
             pianista.setVelocidadX(0);
         }
         
+        pianista.cooldownDisparo();
         pianista.mover();
         pianista.aplicarGravedad(nivelPanel.getAltoSuelo());
+        
         //este for me permite recorrer el arraylist para mover cada proyectil y borrar los inactivos
         for(int i = 0; i < proyectiles.size(); i++) {
             Proyectil p = proyectiles.get(i);
@@ -72,13 +76,17 @@ public class JuegoControlador implements KeyListener, ActionListener {
             derecha = true;
         }
         
-        if(codigo == KeyEvent.VK_UP || codigo == KeyEvent.VK_W) {   //botones de salto
+        if(codigo == KeyEvent.VK_Z || codigo == KeyEvent.VK_J) {   //botones de salto
             pianista.saltar();
         }
         
-        if(codigo == KeyEvent.VK_Z || codigo == KeyEvent.VK_J) {    //botones de disparo
+        if(codigo == KeyEvent.VK_X || codigo == KeyEvent.VK_K) {    //botones de disparo
             Proyectil nuevoProyectil = pianista.disparar();
-            proyectiles.add(nuevoProyectil);         //se agrega el nuevo proyectil retornado al arraylist
+            if(nuevoProyectil != null) {
+                proyectiles.add(nuevoProyectil);    //se agrega el nuevo proyectil retornado al arraylist
+            }
+            disparoMantenido = true;
+                     
         }
     }
     
@@ -92,6 +100,9 @@ public class JuegoControlador implements KeyListener, ActionListener {
         if(codigo == KeyEvent.VK_RIGHT || codigo == KeyEvent.VK_D) {
             derecha = false;
         }
+        if(codigo == KeyEvent.VK_Z || codigo == KeyEvent.VK_J) {
+            disparoMantenido = false;
+        }
     }
 
     @Override
@@ -99,3 +110,4 @@ public class JuegoControlador implements KeyListener, ActionListener {
         
     }    
 }
+

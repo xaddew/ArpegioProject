@@ -18,8 +18,8 @@ public abstract class IntegranteBanda {
         this.setVida(vida);
         this.setPosX(posX);
         this.setPosY(posY);
-        this.ancho = 40;        //estas son las dimensiones del personaje que maneja el jugador
-        this.alto = 60;
+        this.ancho = 24;        //estas son las dimensiones del personaje que maneja el jugador
+        this.alto = 32;
         this.velocidadX = 0;    //la velocidad está en 0 por su posición base sin movimiento
         this.velocidadY = 0;
         this.enSuelo = false;

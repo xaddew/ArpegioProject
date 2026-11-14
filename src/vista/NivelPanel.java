@@ -12,7 +12,7 @@ public class NivelPanel extends JPanel {
     
     private Pianista pianista;
     private ArrayList<Proyectil> proyectiles = new ArrayList<>();
-    private final int ALTO_SUELO = 450; //este atributo es la linea Y, donde comienza el suelo
+    private final int ALTO_SUELO = 510; //este atributo es la linea Y, donde comienza el suelo
     /*final: es como decirle al atributo que será fijo siempre, la constante 450 no se modifica nunca*/   
     
     public NivelPanel(Pianista pianista) {
@@ -32,6 +32,9 @@ public class NivelPanel extends JPanel {
         /*hasta acá lo que se hace es primero llamar al método paintComponente que actualiza la pantalla,
         borra el fotograma anterior para pasar al siguiente. Básicamente el paso a paso de los "fps". */
         
+        //fondo
+        g2d.setColor(new Color(0, 0, 20)); //azul cielo
+        g2d.fillRect(0, 0, 800, 600);
         //suelo
         g2d.setColor(new Color(70, 50, 90));
         g2d.fillRect(0, ALTO_SUELO, getWidth(), getHeight() - ALTO_SUELO); //PINTADO DEL SUELO DONDE CAMINARÁ EL PERSONAJE
@@ -46,7 +49,7 @@ public class NivelPanel extends JPanel {
                         );
             
             g2d.setColor(Color.WHITE);
-            g2d.fillRect(pianista.getPosX() + 5, pianista.getPosY() + 10, 30, 10);
+            g2d.fillRect(pianista.getPosX() + 5, pianista.getPosY() + 5, 15, 5);
         }
         
         //proyectil
