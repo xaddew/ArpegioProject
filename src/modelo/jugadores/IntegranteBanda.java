@@ -1,49 +1,99 @@
 package modelo.jugadores;
 
+import java.awt.Rectangle;
+import java.util.ArrayList;
+
 public abstract class IntegranteBanda {
-    
-    private String nombre;
-    private int vida;
+
     private int posX;
     private int posY;
     private int ancho;
     private int alto;
+    
+    private int vida;
+    private int vidaMax;
+    
     private int velocidadX;
     private int velocidadY;
+    
     private boolean enSuelo;
-    private boolean rescatado;
+    private boolean mirandoDer;
+    
+    private final int gravedad = 1;
 
-    public IntegranteBanda(String nombre, int vida, int posX, int posY, boolean rescatado) {
-        this.setNombre(nombre);
-        this.setVida(vida);
-        this.setPosX(posX);
-        this.setPosY(posY);
-        this.ancho = 24;        //estas son las dimensiones del personaje que maneja el jugador
-        this.alto = 32;
-        this.velocidadX = 0;    //la velocidad está en 0 por su posición base sin movimiento
+    public IntegranteBanda(int posX, int posY, int ancho, int alto, int vidaMax) {
+        this.posX = posX;
+        this.posY = posY;
+        this.ancho = ancho;
+        this.alto = alto;
+        this.vidaMax = vidaMax;
+        this.vida = vidaMax;
+        
+        this.velocidadX = 0;
         this.velocidadY = 0;
         this.enSuelo = false;
-        this.setRescatado(rescatado);
+        this.mirandoDer = true;
     }
 
-    public String getNombre() {
-        return nombre;
-    }
-
-    public void setNombre(String nombre) {
-        if(nombre != null && !nombre.trim().isEmpty()) { //recordar que trim() sirve guardar texto sin espacios en blanco
-            this.nombre = nombre;
+    // ancho, alto y enSuelo no agregué setters pq no hace falta modificar el valor de ninguno de esos.
+    
+    public abstract void mover();       //el asbtract de mover que debe heredarse en todos los personajes jugables
+    
+    public void aplicarGravedad(int limiteSueloY, ArrayList<Rectangle> plataformas) {
+        this.velocidadY += gravedad;
+        this.posY += velocidadY;
+        
+        boolean pisandoPlataforma = false;
+    
+    
+        if(plataformas != null && velocidadY >= 0) {
+            for (Rectangle p : plataformas) {
+                if(p.intersects(this.getHitbox())) {
+                    this.posY = p.y - this.alto;
+                    this.velocidadY = 0;
+                    this.enSuelo = true;
+                    pisandoPlataforma = true;
+                    aterrizar();
+                    break;
+                }
+            }
+        }
+    
+        if(!pisandoPlataforma) {
+            int posicionPiso = limiteSueloY - esteAlto();
+            if(this.posY >= posicionPiso) {
+                this.posY = posicionPiso;
+                this.velocidadY = 0;
+                this.enSuelo = true;
+                aterrizar();
+            }
+            else {
+                this.enSuelo = false;
+            }
         }
     }
-
-    public int getVida() {
-        return vida;
+    
+    public void aterrizar() {
+        
     }
-
-    public void setVida(int vida) {
-        if(vida >= 0) {
-            this.vida = vida;
+    
+    private int esteAlto() {
+        return this.alto;
+    }
+    
+    public void recibirDanio(int cantidad) {
+        this.vida -= cantidad;
+        if(this.vida < 0) {
+            this.vida = 0;
         }
+    }
+    
+    public boolean estaVivo() {
+        return this.vida > 0;
+    }
+    
+    public Rectangle getHitbox() {
+        return new Rectangle(posX, posY, ancho, alto);
     }
 
     public int getPosX() {
@@ -66,8 +116,32 @@ public abstract class IntegranteBanda {
         return ancho;
     }
 
+    public void setAncho(int ancho) {
+        this.ancho = ancho;
+    }
+
     public int getAlto() {
         return alto;
+    }
+
+    public void setAlto(int alto) {
+        this.alto = alto;
+    }
+
+    public int getVida() {
+        return vida;
+    }
+
+    public void setVida(int vida) {
+        this.vida = vida;
+    }
+
+    public int getVidaMax() {
+        return vidaMax;
+    }
+
+    public void setVidaMax(int vidaMax) {
+        this.vidaMax = vidaMax;
     }
 
     public int getVelocidadX() {
@@ -90,35 +164,15 @@ public abstract class IntegranteBanda {
         return enSuelo;
     }
 
-    public boolean isRescatado() {
-        return rescatado;
+    public void setEnSuelo(boolean enSuelo) {
+        this.enSuelo = enSuelo; 
     }
 
-    public void setRescatado(boolean rescatado) {
-        this.rescatado = rescatado;
+    public boolean isMirandoDer() {
+        return mirandoDer;
     }
-    // ancho, alto y enSuelo no agregué setters pq no hace falta modificar el valor de ninguno de esos.
-    
-    public abstract void mover();       //el asbtract de mover que debe heredarse en todos los personajes jugables
-    
-    public void aplicarGravedad(int nivelSuelo) {
-        if(!enSuelo) {
-            velocidadY += 1;            //si el jugador esta en el suelo, su velocidad de caida aumenta gradualmente
-        }
-        posY += velocidadY;             //la posY se ve afectada por la velocidadY, por lo tanto hay que pasarle esa info
-        
-        if(posY + alto >= nivelSuelo) {
-            posY = nivelSuelo - alto;   //esta funcion corrige la pos para que quede apoyado sobre el suelo
-            velocidadY = 0;             //indica que se detuvo la caida
-            enSuelo = true;             //y marca que tocó el suelo (es una flag para que pueda volver a saltar además)
-        }
-    }
-    
-    public void saltar() {              
-        if(enSuelo) {                   //primero pregunta si puede saltar, en caso que no
-            velocidadY = -15;           //le sumamos una velocidad negativa para que no salte, así como un cooldown
-            enSuelo = false;            //y cambia a false pq se despegó del piso
-        }
-    }//igual basicamente es una regla de que no haya un salto en medio de un salto y además que se respete que cada salto es después de tocar el suelo
-    
+
+    public void setMirandoDer(boolean mirandoDer) {
+        this.mirandoDer = mirandoDer;
+    }   
 }

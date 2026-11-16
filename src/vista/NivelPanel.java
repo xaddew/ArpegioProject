@@ -1,71 +1,116 @@
-
 package vista;
+
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;         //componentes graficos
+import java.awt.Rectangle;
 import java.util.ArrayList;
 import javax.swing.JPanel;          //trae el componente de interfaz grafica
 import modelo.combate.Proyectil;
 import modelo.jugadores.Pianista;
 
+
 public class NivelPanel extends JPanel {
     
     private Pianista pianista;
     private ArrayList<Proyectil> proyectiles = new ArrayList<>();
-    private final int ALTO_SUELO = 510; //este atributo es la linea Y, donde comienza el suelo
-    /*final: es como decirle al atributo que será fijo siempre, la constante 450 no se modifica nunca*/   
+    private ArrayList<Rectangle> plataformas = new ArrayList<>();
     
-    public NivelPanel(Pianista pianista) {
+    private final int anchoPanel = 800;
+    private final int altoPanel = 600;
+    private final int sueloY = 520;
+    
+    
+    public NivelPanel(Pianista pianista, ArrayList<Rectangle> plataformas, ArrayList<Proyectil> proyectiles) {
         this.pianista = pianista;
-        this.setBackground((new Color(25, 25, 40))); //Fondo provisional oscuro
-        this.setFocusable(true);                    //MOVIMIENTO DE TECLADO
+        this.plataformas = plataformas;
+        this.proyectiles = proyectiles;
+        setPreferredSize(new Dimension(anchoPanel, altoPanel));
     }
     
-    public void actualizarProyectiles(ArrayList<Proyectil> proyectiles) {
-        this.proyectiles = proyectiles; //obtenemos el arraylist cargado desde el controlador
-    }
-
     @Override
-    protected void paintComponent(Graphics g) {
+    public void paintComponent(Graphics g) {
         super.paintComponent(g);
         Graphics2D g2d = (Graphics2D) g;
-        /*hasta acá lo que se hace es primero llamar al método paintComponente que actualiza la pantalla,
-        borra el fotograma anterior para pasar al siguiente. Básicamente el paso a paso de los "fps". */
         
-        //fondo
-        g2d.setColor(new Color(0, 0, 20)); //azul cielo
-        g2d.fillRect(0, 0, 800, 600);
-        //suelo
-        g2d.setColor(new Color(70, 50, 90));
-        g2d.fillRect(0, ALTO_SUELO, getWidth(), getHeight() - ALTO_SUELO); //PINTADO DEL SUELO DONDE CAMINARÁ EL PERSONAJE
+        g2d.setColor(new Color(25, 25, 45));
+        g2d.fillRect(0, 0, getWidth(), getHeight());
         
-        //pianista
-        if(pianista != null) {
-            g2d.setColor(new Color(0, 200, 255));
-            g2d.fillRect(pianista.getPosX(), 
-                         pianista.getPosY(), 
-                         pianista.getAncho(), 
-                         pianista.getAlto()
-                        );
-            
-            g2d.setColor(Color.WHITE);
-            g2d.fillRect(pianista.getPosX() + 5, pianista.getPosY() + 5, 15, 5);
-        }
+        g2d.setColor(new Color(70, 45, 20));
+        g2d.fillRect(0, sueloY, getWidth(), getHeight() - sueloY);
         
-        //proyectil
-        for(int i = 0; i < proyectiles.size(); i++) {
-            Proyectil p = proyectiles.get(i);
-            if(p != null && p.isActivo()) {
-                g2d.setColor(Color.BLUE);
-                g2d.fillRect(p.getPosX(), p.getPosY(), p.getAncho(), p.getAlto());  //relleno del pryectil
+        g2d.setColor(new Color(110, 75, 30));
+        g2d.fillRect(0, sueloY, getWidth(), 6);
+    
+        if(plataformas != null) {
+            for(Rectangle p : plataformas) {
+                g2d.setColor(new Color(190, 140, 40));
+                g2d.fillRect(p.x, p.y, p.width, p.height);
                 
-                g2d.setColor(Color.WHITE);
-                g2d.drawRect(p.getPosX(), p.getPosY(), p.getAncho(), p.getAlto());  //borde blanco para constrastar (por mientras)
+                g2d.setColor(new Color(240, 190, 80));
+                g2d.fillRect(p.x, p.y, p.width, 4);
+                
+                g2d.setColor(new Color(90, 60, 15));
+                g2d.drawRect(p.x, p.y, p.width, p.height);
             }
         }
+        
+        if(plataformas != null) {
+            for(Proyectil p : proyectiles) {
+                if(p.isActivo()) {
+                    g2d.setColor(Color.YELLOW);
+                    g2d.fillOval(p.getPosX(), p.getPosY(), p.getAncho(), p.getAlto());
+                    g2d.setColor(Color.ORANGE);
+                    g2d.drawOval(p.getPosX(), p.getPosY(), p.getAncho(), p.getAlto());
+                }
+            }
+        }
+        if(pianista != null && pianista.estaVivo()) {
+            g2d.setColor(new Color(40, 130, 230));
+            g2d.fillRect(pianista.getPosX(), pianista.getPosY(), pianista.getAncho(), pianista.getAlto());
+            
+            g2d.setColor(new Color(15, 60, 130));
+            g2d.fillRect(pianista.getPosX(), pianista.getPosY(), pianista.getAncho(), pianista.getAlto());
+            g2d.setColor(Color.WHITE);
+            int ojoX = pianista.isMirandoDer() ? (pianista.getPosX() + pianista.getAncho() - 8) : (pianista.getPosX() + 3);
+            g2d.fillRect(ojoX, pianista.getPosY() + 8, 8, 5);
+        }
+        
+        dibujarHUD(g2d);
     }
     
-    public int getAltoSuelo() {
-        return ALTO_SUELO;
-    }    
+    private void dibujarHUD(Graphics2D g2d) {
+        if(pianista == null) {
+            return;
+        }
+        
+        g2d.setColor(new Color(0,0,0,160));
+        g2d.fillRect(15, 15, 210, 38);
+        
+        g2d.setColor(Color.WHITE);
+        g2d.drawString("HP",25, 38);
+        
+        g2d.setColor(Color.RED);
+        g2d.fillRect(55, 24, 160, 18);
+        
+        int anchoVida = (int) ((pianista.getVida() / (double) pianista.getVidaMax()) * 160);
+        g2d.setColor(Color.GREEN);
+        g2d.fillRect(55, 24, anchoVida, 18);
+        
+        g2d.setColor(Color.WHITE);
+        g2d.drawRect(55, 24, 160, 18);
+    }
+    
+    public int getSueloY() {
+        return sueloY;
+    }
+    
+    public void setPlataformas(ArrayList<Rectangle> plataformas) {
+        this.plataformas = plataformas;
+    }
+    
+    public void setProyectiles(ArrayList<Proyectil> proyectiles) {
+        this.proyectiles = proyectiles;
+    }        
 }

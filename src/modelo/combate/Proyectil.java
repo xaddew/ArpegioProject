@@ -1,37 +1,55 @@
 
 package modelo.combate;
 
+import java.awt.Rectangle;
 
 public class Proyectil {
     private int posX;
     private int posY;
     private int ancho;
     private int alto;
-    private int velocidadX;
-    private int velocidadY;
-    private int danio;
-    private String tipo;
+    
+    private int velocidad;
+    private boolean direccionD;
+    
     private boolean activo;
+    private int danio;
+    
+    private int distanciaRec;
+    private final int alcanceMax = 450;
 
-    public Proyectil(int posX, int posY, int ancho, int alto, int velocidadX, int velocidadY, int danio, String tipo) {
+    public Proyectil(int posX, int posY, boolean direccionD) {
         this.posX = posX;
         this.posY = posY;
-        this.ancho = ancho;
-        this.alto = alto;
-        this.velocidadX = velocidadX;
-        this.velocidadY = velocidadY;
-        this.danio = danio;
-        this.tipo = tipo;
-        this.activo = true; //el proyectil depende de un true para que el controlador no lo borre al instante
+        this.ancho = 12;
+        this.alto = 12;
+        this.velocidad = 10;
+        this.direccionD = direccionD;
+        this.activo = true;
+        this.danio = 1;
+        this.distanciaRec = 0;
     }
     
     public void mover() {
-        this.posX += this.velocidadX;
-        this.posY += this.velocidadY;
+        if(!activo) {
+            return;
+        }
+        if(direccionD) {
+            this.posX += velocidad;
+        }
+        else {
+            this.posX -= velocidad;
+        }
         
-        if(this.posX > 800 || this.posX < -20 || this.posY > 600 || this.posY < -20) {    //if para invalidar el proyectil si sale del recuadro de juego
+        this.distanciaRec += velocidad;
+        
+        if(this.distanciaRec >= alcanceMax || this.posX < -50 || this.posY > 850) {
             this.activo = false;
         }
+    }
+    
+    public Rectangle getHitbox() {
+        return new Rectangle(posX, posY, ancho, alto);
     }
 
     public int getPosX() {
@@ -50,52 +68,12 @@ public class Proyectil {
         this.posY = posY;
     }
 
-    public int getVelocidadX() {
-        return velocidadX;
-    }
-
-    public void setVelocidadX(int velocidadX) {
-        this.velocidadX = velocidadX;
-    }
-
-    public int getVelocidadY() {
-        return velocidadY;
-    }
-
-    public void setVelocidadY(int velocidadY) {
-        this.velocidadY = velocidadY;
-    }
-
-    public int getDanio() {
-        return danio;
-    }
-
-    public void setDanio(int danio) {
-        this.danio = danio;
-    }
-
     public int getAncho() {
         return ancho;
     }
 
-    public void setAncho(int ancho) {
-        this.ancho = ancho;
-    }
-
     public int getAlto() {
         return alto;
-    }
-
-    public void setAlto(int alto) {
-        this.alto = alto;
-    }
-
-    public String getTipo() {
-        return tipo;
-    }
-
-    public void setTipo(String tipo) {
-        this.tipo = tipo;
     }
 
     public boolean isActivo() {
@@ -106,5 +84,11 @@ public class Proyectil {
         this.activo = activo;
     }
 
-   
+    public int getDanio() {
+        return danio;
+    }
+
+    public void setDanio(int danio) {
+        this.danio = danio;
+    }   
 }
