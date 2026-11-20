@@ -44,7 +44,44 @@ public abstract class IntegranteBanda {
         this.posY += velocidadY;
         
         boolean pisandoPlataforma = false;
+        Rectangle hitbox = getHitbox();
     
+        //fix para que el jugador no pueda subir por debajo de las plataformas
+        if(plataformas != null) {
+            for (Rectangle p : plataformas) {
+                if(hitbox.intersects(p)) {
+                    int posXPrevio = this.posX - this.velocidadX;
+                    int piesPrevios = (this.posY + this.alto) - this.velocidadY;
+                    int cabezaPrevia = this.posY - this.velocidadY;
+                    
+                    //colision izq plataforma
+                    if(this.velocidadX > 0 && (posXPrevio + this.ancho) <= p.x) {
+                        this.posX = p.x - this.ancho;
+                    }
+                    //colision der plataforma
+                    if(this.velocidadX < 0 && posXPrevio >= (p.x + p.width)) {
+                        this.posX = p.x + p.width;
+                    }
+                    
+                    //colision vertical encima
+                    else if (this.velocidadY >= 0 && piesPrevios <= p.y + 10) {
+                        this.posY = p.y - this.alto;
+                        this.velocidadY = 0;
+                        this.enSuelo = true;
+                        enSuelo = true;
+                        aterrizar();
+                        break;
+                    }
+                    
+                    //colision vertical debajo
+                    else if (this.velocidadY < 0 && cabezaPrevia >= (p.y + p.height -10)) {
+                        this.posY = p.y + p.height;
+                        this.velocidadY = 0;
+                        break;
+                    }
+                }
+            }
+        }
     
         if(plataformas != null && velocidadY >= 0) {
             for (Rectangle p : plataformas) {
@@ -133,7 +170,11 @@ public abstract class IntegranteBanda {
     }
 
     public void setVida(int vida) {
-        this.vida = vida;
+        if(vida > vidaMax) {
+            this.alto = vidaMax;
+        } else if (this.vida < 0) {
+            this.vida = vida;
+        }
     }
 
     public int getVidaMax() {
@@ -174,5 +215,5 @@ public abstract class IntegranteBanda {
 
     public void setMirandoDer(boolean mirandoDer) {
         this.mirandoDer = mirandoDer;
-    }   
+    }
 }

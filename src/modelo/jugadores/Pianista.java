@@ -1,5 +1,7 @@
 package modelo.jugadores;
 
+import java.awt.Rectangle;
+import java.util.ArrayList;
 import modelo.jugadores.IntegranteBanda;
 import modelo.combate.Proyectil;
 
@@ -61,4 +63,5 @@ public class Pianista extends IntegranteBanda {
     public void setSaltosRealizados(int saltosRealizados) {
         this.saltosRealizados = saltosRealizados;
     }
+    
 }
