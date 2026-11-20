@@ -14,7 +14,7 @@ public class Pianista extends IntegranteBanda {
     private final int maxSaltos = 2;
 
     public Pianista(int posX, int posY) {
-        super(posX, posY, 30, 50, 100);
+        super(posX, posY, 30, 50, 3);
         this.saltosRealizados = 0;
     }
     

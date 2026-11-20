@@ -72,11 +72,11 @@ public class NivelPanel extends JPanel {
             
             g2d.setColor(new Color(15, 60, 130));
             g2d.fillRect(pianista.getPosX(), pianista.getPosY(), pianista.getAncho(), pianista.getAlto());
+            
             g2d.setColor(Color.WHITE);
             int ojoX = pianista.isMirandoDer() ? (pianista.getPosX() + pianista.getAncho() - 8) : (pianista.getPosX() + 3);
-            g2d.fillRect(ojoX, pianista.getPosY() + 8, 8, 5);
+            g2d.fillRect(ojoX, pianista.getPosY() + 8, 5, 5);
         }
-        
         dibujarHUD(g2d);
     }
     
@@ -85,21 +85,31 @@ public class NivelPanel extends JPanel {
             return;
         }
         
-        g2d.setColor(new Color(0,0,0,160));
-        g2d.fillRect(15, 15, 210, 38);
+        g2d.setColor(new Color(0, 0, 0, 160));
+        g2d.fillRect(15, 550, 160, 40);
         
         g2d.setColor(Color.WHITE);
-        g2d.drawString("HP",25, 38);
+        g2d.drawString("Vidas",35, 575);
         
-        g2d.setColor(Color.RED);
-        g2d.fillRect(55, 24, 160, 18);
-        
-        int anchoVida = (int) ((pianista.getVida() / (double) pianista.getVidaMax()) * 160);
-        g2d.setColor(Color.GREEN);
-        g2d.fillRect(55, 24, anchoVida, 18);
-        
-        g2d.setColor(Color.WHITE);
-        g2d.drawRect(55, 24, 160, 18);
+        for (int i = 0; i < pianista.getVidaMax(); i++) {
+            int blockX = 88 + (i * 26);
+            int blockY = 560;
+            
+            if(i < pianista.getVida()) {
+                g2d.setColor(new Color(230, 50, 50));
+                g2d.fillRect(blockX, blockY, 20, 20);
+                g2d.setColor(new Color(255, 120, 120));
+                g2d.fillRect(blockX, blockY, 20, 3);
+            }
+            else {
+                g2d.setColor(new Color(50, 50, 50));
+                g2d.fillRect(blockX, blockY, 20, 20);
+            }
+            
+            g2d.setColor(Color.WHITE);
+            g2d.drawRect(blockX, blockY, 20, 20);
+                
+        }
     }
     
     public int getSueloY() {
