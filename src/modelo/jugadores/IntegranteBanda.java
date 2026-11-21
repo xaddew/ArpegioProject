@@ -69,30 +69,31 @@ public abstract class IntegranteBanda {
                     int piesPrevios = (this.posY + this.alto) - this.velocidadY;
                     int cabezaPrevia = this.posY - this.velocidadY;
                     
-                    //colision izq plataforma
-                    if(this.velocidadX > 0 && (posXPrevio + this.ancho) <= p.x) {
-                        this.posX = p.x - this.ancho;
-                    }
-                    //colision der plataforma
-                    if(this.velocidadX < 0 && posXPrevio >= (p.x + p.width)) {
-                        this.posX = p.x + p.width;
-                    }
-                    
-                    //colision vertical encima
-                    else if (this.velocidadY >= 0 && piesPrevios <= p.y + 10) {
+                    //aterrizaje /caminar en plataforma (se agregar una evaluación primero)
+                    if(this.velocidadY >= 0 && piesPrevios <= p.y + 10) {
                         this.posY = p.y - this.alto;
                         this.velocidadY = 0;
                         this.enSuelo = true;
-                        enSuelo = true;
+                        pisandoPlataforma = true;
                         aterrizar();
                         break;
                     }
                     
-                    //colision vertical debajo
-                    else if (this.velocidadY < 0 && cabezaPrevia >= (p.y + p.height -10)) {
+                    //choque cabeza techo
+                    else if (this.velocidadY < 0 && cabezaPrevia >= (p.y + p.height - 10)) {
                         this.posY = p.y + p.height;
                         this.velocidadY = 0;
                         break;
+                    }
+                    
+                    //colision izq
+                    else if(this.velocidadX > 0 && (posXPrevio + this.ancho) <= p.x + 5) {
+                        this.posX = p.x - this.ancho;
+                    } 
+                    
+                    //colision der
+                    else if(this.velocidadX < 0 && posXPrevio >= (p.x + p.width - 5)) {
+                        this.posX = p.x + p.width;
                     }
                 }
             }
