@@ -18,7 +18,7 @@ public class Partida {
     
     
     
-    public Partida(int niveSuelo){
+    public Partida(int nivelSuelo){
         this.nivelSuelo = nivelSuelo;
         this.PuntajeActual = 0;
         this.cantidadVidas = 3;
@@ -38,14 +38,18 @@ public class Partida {
     public String getJugadorNombre() {
         return JugadorNombre;
     }
-
+    
     public void setJugadorNombre(String JugadorNombre) {
-        if(JugadorNombre != null && !JugadorNombre.trim().isEmpty()){
-            this.JugadorNombre = JugadorNombre;
-        }else{
-            throw new IllegalArgumentException("Jugador de nombre no puede ser vacio");
-            
+         if (JugadorNombre == null || JugadorNombre.trim().isEmpty()) {
+            throw new IllegalArgumentException("El nombre no puede estar vacío");
         }
+        if (JugadorNombre.contains(";")) {      // ';' es el separador del archivo de guardado
+            throw new IllegalArgumentException("El nombre no puede contener ';'");
+        }
+        if (JugadorNombre.trim().length() > 15) {
+            throw new IllegalArgumentException("El nombre no puede superar 15 caracteres");
+        }
+        this.JugadorNombre = JugadorNombre.trim();
         
     }
 
@@ -54,11 +58,10 @@ public class Partida {
     }
 
     public void setPuntajeActual(int PuntajeActual) {
-        if(PuntajeActual > 0){
+          if(PuntajeActual >= 0){                 // antes: > 0, rechazaba el 0
             this.PuntajeActual = PuntajeActual;
         }else{
             throw new IllegalArgumentException("El puntaje actual no puede ser menor a cero");
-            
         }
         
     }
