@@ -6,13 +6,16 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener; 
 import java.awt.event.KeyEvent; 
 import java.awt.event.KeyListener; 
+import java.io.IOException;
 import java.util.ArrayList;
 import javax.swing.Timer; 
 import modelo.combate.Proyectil;
 import modelo.gestores.GestorNivel;
 import modelo.jugadores.Pianista; 
 import vista.NivelPanel;
-
+import persistencia.GestionArchivo;
+import modelo.Partida;
+import javax.swing.JOptionPane;
 
 public class JuegoControlador implements KeyListener, ActionListener {
     
@@ -21,6 +24,11 @@ public class JuegoControlador implements KeyListener, ActionListener {
     private ArrayList<Proyectil> proyectiles;
     private ArrayList<Rectangle> plataformas;
     private Timer timer;
+    //Declaramos los atributos para el guardado y carga de la partida
+    private Partida partida;
+    private GestionArchivo gestion;
+    
+    
     
     private boolean teclaIzquierda;      //la implementación de estos booleans me fixean el error de
     private boolean teclaDerecha;        //intercambio de velocidad al anternar entre izq y der
@@ -32,6 +40,11 @@ public class JuegoControlador implements KeyListener, ActionListener {
         this.plataformas = GestorNivel.cargarNivel("assets/niveles/mundo1/sala1.csv");
         this.proyectiles = new ArrayList<>();
         this.disparoPresionado = false;
+        
+        this.partida = new Partida(nivelPanel.getSueloY());
+        this.partida.agregarIntegrante(pianista);
+        this.gestion = new GestionArchivo();
+        
         
         this.nivelPanel.setPlataformas(this.plataformas);
         this.nivelPanel.setProyectiles(this.proyectiles);
@@ -79,6 +92,57 @@ public class JuegoControlador implements KeyListener, ActionListener {
             }
         }
     }
+    public void guardarPartida(){
+        try{
+            gestion.guardarPartida(partida);
+            mostrarMensaje("Partida guardada");
+            
+        }catch(IOException ex){
+            mostrarMensaje("No se pudo guardar la partida: " + ex.getMessage());
+            
+        }
+    }
+    
+    public void cargarPartida(){
+        if(!gestion.existePartida()){
+            mostrarMensaje("No hay una partida guardada");
+            return;
+        }
+        try{
+            gestion.cargarPartida(partida);
+            proyectiles.clear();
+            mostrarMensaje("Partida cargada");
+            
+        }catch(IOException ex){
+            mostrarMensaje("No se pudo cargar la partida: " + ex.getMessage());
+        }
+    }
+    //Asigna el nombre al jugador (lanza IllegalA si no es valido
+    public void setNombreJugador(String nombre){
+        partida.setJugadorNombre(nombre);
+    }
+    //Carga la partida guardada sin mostrar aviso (solo se usa desde la pantalla de inicio)
+    public void cargarPartidaGuardada() throws IOException{
+        gestion.cargarPartida(partida);
+        proyectiles.clear();
+        
+    }
+    
+    
+    
+    
+    public void mostrarMensaje(String mensaje){
+        timer.stop(); //Pausa mientras se ve el mensaje
+        JOptionPane.showMessageDialog(nivelPanel, mensaje);
+        teclaIzquierda = false; //Se pudo soltar la tecla mientras estaba el dialogo
+        
+        teclaDerecha = false;
+        disparoPresionado = false;
+        timer.start();
+        nivelPanel.requestFocusInWindow();
+        
+    }
+    
     
     @Override
     public void keyPressed(KeyEvent e) {
@@ -103,6 +167,13 @@ public class JuegoControlador implements KeyListener, ActionListener {
                 proyectiles.add(p);
             }
         }
+        //Implementamos los botones para guardar y cargar partida
+        if (codigo == KeyEvent.VK_G){
+            guardarPartida();
+        }
+        if (codigo == KeyEvent.VK_C){
+            cargarPartida();
+        }
     }
     
     @Override
@@ -122,7 +193,7 @@ public class JuegoControlador implements KeyListener, ActionListener {
 
     @Override
     public void keyTyped(KeyEvent e) {
-        
+    
     }    
 }
 
