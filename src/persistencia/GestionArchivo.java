@@ -12,6 +12,7 @@ import java.io.IOException;
 public class GestionArchivo {
     private static final String ARCHIVO_PARTIDA = "partida.txt"; //Nombre del archivo donde se guardara todo
     private static final String SEPARADOR = ";"; //Caracter que separa 
+
     
     
     public boolean existePartida(){     //Metodo que indica si una partida a sido guardada
@@ -48,6 +49,7 @@ public class GestionArchivo {
                 + i.getVelocidadY() + SEPARADOR
                 + i.isEnSuelo() + SEPARADOR
                 + i.isMirandoDer());
+                bw.newLine(); //SALTO DE LINEA PARA NUEVO INTEGRANTE
             }   
             
         }
