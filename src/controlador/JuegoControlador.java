@@ -24,12 +24,14 @@ public class JuegoControlador implements KeyListener, ActionListener {
     
     private boolean teclaIzquierda;      //la implementación de estos booleans me fixean el error de
     private boolean teclaDerecha;        //intercambio de velocidad al anternar entre izq y der
+    private boolean disparoPresionado;
 
     public JuegoControlador(Pianista pianista, NivelPanel nivelPanel) {
         this.pianista = pianista;
         this.nivelPanel = nivelPanel;
         this.plataformas = GestorNivel.cargarNivel1();
         this.proyectiles = new ArrayList<>();
+        this.disparoPresionado = false;
         
         this.nivelPanel.setPlataformas(this.plataformas);
         this.nivelPanel.setProyectiles(this.proyectiles);
@@ -94,8 +96,12 @@ public class JuegoControlador implements KeyListener, ActionListener {
             pianista.saltar();
         }
         
-        if(codigo == KeyEvent.VK_X || codigo == KeyEvent.VK_K) {    //botones de disparo
-            proyectiles.add(pianista.disparar());
+        if((codigo == KeyEvent.VK_X || codigo == KeyEvent.VK_K) && !disparoPresionado) {    //botones de disparo
+            disparoPresionado = true;
+            Proyectil p = pianista.disparar();
+            if(p != null) {
+                proyectiles.add(p);
+            }
         }
     }
     
@@ -108,6 +114,9 @@ public class JuegoControlador implements KeyListener, ActionListener {
         }
         if(codigo == KeyEvent.VK_RIGHT || codigo == KeyEvent.VK_D) {
             teclaDerecha = false;
+        }
+        if(codigo == KeyEvent.VK_X || codigo == KeyEvent.VK_K) {
+            disparoPresionado = false;
         }
     }
 

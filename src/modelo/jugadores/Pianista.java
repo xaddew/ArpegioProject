@@ -51,6 +51,11 @@ public class Pianista extends IntegranteBanda {
     }
     
     public Proyectil disparar() {
+        if(!puedoDisparar()) {
+            return null;
+        }
+        registrarDisparo();
+        
         int origenX = isMirandoDer() ? (getPosX() + getAlto()) : (getPosX() -12);
         int origenY = getPosY() + (getAncho() / 2) - 6;
         return new Proyectil(origenX, origenY, isMirandoDer());

@@ -19,6 +19,9 @@ public abstract class IntegranteBanda {
     private boolean enSuelo;
     private boolean mirandoDer;
     
+    private long ultimoDisparo;
+    private int cooldownDisparo;
+    
     private final int gravedad = 1;
 
     public IntegranteBanda(int posX, int posY, int ancho, int alto, int vidaMax) {
@@ -33,22 +36,34 @@ public abstract class IntegranteBanda {
         this.velocidadY = 0;
         this.enSuelo = false;
         this.mirandoDer = true;
+        
+        this.ultimoDisparo = 0;
+        this.cooldownDisparo = 350;
     }
 
     // ancho, alto y enSuelo no agregué setters pq no hace falta modificar el valor de ninguno de esos.
     
     public abstract void mover();       //el asbtract de mover que debe heredarse en todos los personajes jugables
     
+    public boolean puedoDisparar() {
+        long tiempoActual = System.currentTimeMillis();
+        return (tiempoActual - ultimoDisparo) >= cooldownDisparo;
+    }
+    
+    public void registrarDisparo() {
+        this.ultimoDisparo = System.currentTimeMillis();
+    }
+    
     public void aplicarGravedad(int limiteSueloY, ArrayList<Rectangle> plataformas) {
         this.velocidadY += gravedad;
         this.posY += velocidadY;
         
         boolean pisandoPlataforma = false;
-        Rectangle hitbox = getHitbox();
     
         //fix para que el jugador no pueda subir por debajo de las plataformas
         if(plataformas != null) {
             for (Rectangle p : plataformas) {
+                Rectangle hitbox = getHitbox();
                 if(hitbox.intersects(p)) {
                     int posXPrevio = this.posX - this.velocidadX;
                     int piesPrevios = (this.posY + this.alto) - this.velocidadY;
@@ -216,4 +231,22 @@ public abstract class IntegranteBanda {
     public void setMirandoDer(boolean mirandoDer) {
         this.mirandoDer = mirandoDer;
     }
+
+    public long getUltimoDisparo() {
+        return ultimoDisparo;
+    }
+
+    public void setUltimoDisparo(long ultimoDisparo) {
+        this.ultimoDisparo = ultimoDisparo;
+    }
+
+    public int getCooldownDisparo() {
+        return cooldownDisparo;
+    }
+
+    public void setCooldownDisparo(int cooldownDisparo) {
+        this.cooldownDisparo = cooldownDisparo;
+    }
+    
+    
 }

@@ -104,13 +104,4 @@ public class Partida {
     public boolean eliminarIntegrante(IntegranteBanda integrante) {
         return integrantes.remove(integrante);
     }
-    
-    
-    
-    
-    
-    
-   
-    
-    
 }
