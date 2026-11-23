@@ -63,4 +63,23 @@ public class Pianista extends IntegranteBanda {
         this.saltosRealizados = saltosRealizados;
     }
     
+    public void reiniciar(){
+        setPosX(100);
+        setPosY(400);
+        
+        setVelocidadX(0);
+        setVelocidadY(0);
+        
+        setVida(getVidaMax());
+        setEnSuelo(false);
+        setMirandoDer(true);
+        
+        
+        setSaltosRealizados(0);
+        setUltimoDisparo(0);
+        
+        
+    }
+    
+    
 }
