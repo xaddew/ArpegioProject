@@ -1,2 +1,2 @@
 PARTIDA;xd;0;3;0.0;520
-INTEGRANTE;Pianista;255;470;30;50;3;3;0;0;true;false
+INTEGRANTE;Pianista;575;470;30;50;3;3;0;0;true;true

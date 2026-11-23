@@ -28,13 +28,7 @@ public class Pianista extends IntegranteBanda {
         else if (getVelocidadX() < 0) {
             setMirandoDer(false);
         }
-        
-        if(getPosX() < 0) {
-            setPosX(0);
-        }
-        if(getPosX() > 800 - getAncho()) {
-            setPosX(800 - getAncho());
-        }
+        //se removieron las restricciones para permitir la transicion entre escenas
     }
 
     public void saltar() {

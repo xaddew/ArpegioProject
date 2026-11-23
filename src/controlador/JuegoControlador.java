@@ -24,23 +24,30 @@ public class JuegoControlador implements KeyListener, ActionListener {
     private ArrayList<Proyectil> proyectiles;
     private ArrayList<Rectangle> plataformas;
     private Timer timer;
+    
     //Declaramos los atributos para el guardado y carga de la partida
     private Partida partida;
     private GestionArchivo gestion;
     
-    
-    
     private boolean teclaIzquierda;      //la implementación de estos booleans me fixean el error de
     private boolean teclaDerecha;        //intercambio de velocidad al anternar entre izq y der
     private boolean disparoPresionado;
+    
+    //coords de la matriz de salas
+    private int numeroSala = 1;
+    private final String rutaBase = "assets/niveles/";
 
     public JuegoControlador(Pianista pianista, NivelPanel nivelPanel) {
         this.pianista = pianista;
         this.nivelPanel = nivelPanel;
+        
+        //carga de la sala inicial
         this.plataformas = GestorNivel.cargarNivel("assets/niveles/sala1.csv");
         this.proyectiles = new ArrayList<>();
+        
         this.disparoPresionado = false;
         
+        //ajustes de partida
         this.partida = new Partida(nivelPanel.getSueloY());
         this.partida.agregarIntegrante(pianista);
         this.gestion = new GestionArchivo();
@@ -59,14 +66,67 @@ public class JuegoControlador implements KeyListener, ActionListener {
         this.timer.start();      //timer de 16mil seg
     }
     
-    
     @Override
     public void actionPerformed(ActionEvent e) {
         actualizarMovimientoJugador();
         pianista.mover();
         pianista.aplicarGravedad(nivelPanel.getSueloY(), plataformas);
         actualizarProyectiles();
+        
+        comprobarCambiosSala(); //verificacion si es que cruzó algun borde
+        
         nivelPanel.repaint();
+    }
+    
+    private String obtenerRutaSala(int numero) {
+        return rutaBase + "sala" + numero + ".csv";
+    }
+    
+    private void comprobarCambiosSala() {
+        int anchoJugador = pianista.getAncho();
+        
+        //derecha -> avanza a la siguiente sala
+        if(pianista.getPosX() >= 800 - anchoJugador) {
+            intentarCambiarSala(numeroSala + 1, 10, pianista.getPosY());
+        }
+        
+        else if (pianista.getPosX() <= 0) {
+            if(numeroSala > 1) {
+                intentarCambiarSala(numeroSala - 1, 800 - anchoJugador - 10, pianista.getPosY());
+            }
+            else {
+                pianista.setPosX(0);
+            }
+        }
+        
+        else if (pianista.getPosY()>= 550) {
+            intentarCambiarSala(numeroSala + 1, pianista.getPosX() , 10);
+        }
+        
+        else if(pianista.getPosY() <= 0) {
+            intentarCambiarSala(numeroSala + 1, pianista.getPosX(), 470);
+        }
+    }
+    
+    private void intentarCambiarSala(int nuevaSala, int nuevaPosX, int nuevaPosY) {
+        String rutaNueva = rutaBase + "sala" + nuevaSala + ".csv";
+        ArrayList<Rectangle> nuevasPlataformas = GestorNivel.cargarNivel(rutaNueva);
+        
+        if(!nuevasPlataformas.isEmpty()) {
+            this.numeroSala = nuevaSala;
+            this.plataformas = nuevasPlataformas;
+            this.nivelPanel.setPlataformas(this.plataformas);
+            this.proyectiles.clear();
+            
+            this.pianista.setPosX(nuevaPosX);
+            this.pianista.setPosY(nuevaPosY);
+            System.out.println("Transición exitosa a: " + rutaNueva);
+        }
+        else {
+            if(pianista.getPosX() >= 800 - pianista.getAncho()) {
+                pianista.setPosX((800 - pianista.getAncho()));
+            }
+        }
     }
     
     private void actualizarMovimientoJugador() {
@@ -127,10 +187,7 @@ public class JuegoControlador implements KeyListener, ActionListener {
         proyectiles.clear();
         
     }
-    
-    
-    
-    
+ 
     public void mostrarMensaje(String mensaje){
         timer.stop(); //Pausa mientras se ve el mensaje
         JOptionPane.showMessageDialog(nivelPanel, mensaje);
@@ -139,10 +196,8 @@ public class JuegoControlador implements KeyListener, ActionListener {
         teclaDerecha = false;
         disparoPresionado = false;
         timer.start();
-        nivelPanel.requestFocusInWindow();
-        
+        nivelPanel.requestFocusInWindow(); 
     }
-    
     
     @Override
     public void keyPressed(KeyEvent e) {

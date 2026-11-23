@@ -70,7 +70,7 @@ public abstract class IntegranteBanda {
                     int cabezaPrevia = this.posY - this.velocidadY;
                     
                     //aterrizaje /caminar en plataforma (se agregar una evaluación primero)
-                    if(this.velocidadY >= 0 && piesPrevios <= p.y + 10) {
+                    if(this.velocidadY >= 0 && (this.posY + this.alto - this.velocidadY <= p.y + 12)) {
                         this.posY = p.y - this.alto;
                         this.velocidadY = 0;
                         this.enSuelo = true;
@@ -80,49 +80,27 @@ public abstract class IntegranteBanda {
                     }
                     
                     //choque cabeza techo
-                    else if (this.velocidadY < 0 && cabezaPrevia >= (p.y + p.height - 10)) {
+                    else if (this.velocidadY < 0 && (this.posY - this.velocidadY) >= (p.y + p.height -12)) {
                         this.posY = p.y + p.height;
                         this.velocidadY = 0;
                         break;
                     }
                     
                     //colision izq
-                    else if(this.velocidadX > 0 && (posXPrevio + this.ancho) <= p.x + 5) {
+                    else if(this.velocidadX > 0 && (posXPrevio + this.ancho) <= p.x + 8) {
                         this.posX = p.x - this.ancho;
                     } 
                     
                     //colision der
-                    else if(this.velocidadX < 0 && posXPrevio >= (p.x + p.width - 5)) {
+                    else if(this.velocidadX < 0 && posXPrevio >= (p.x + p.width - 8)) {
                         this.posX = p.x + p.width;
                     }
                 }
             }
         }
     
-        if(plataformas != null && velocidadY >= 0) {
-            for (Rectangle p : plataformas) {
-                if(p.intersects(this.getHitbox())) {
-                    this.posY = p.y - this.alto;
-                    this.velocidadY = 0;
-                    this.enSuelo = true;
-                    pisandoPlataforma = true;
-                    aterrizar();
-                    break;
-                }
-            }
-        }
-    
         if(!pisandoPlataforma) {
-            int posicionPiso = limiteSueloY - esteAlto();
-            if(this.posY >= posicionPiso) {
-                this.posY = posicionPiso;
-                this.velocidadY = 0;
-                this.enSuelo = true;
-                aterrizar();
-            }
-            else {
-                this.enSuelo = false;
-            }
+            this.enSuelo = false;
         }
     }
     

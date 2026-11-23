@@ -34,15 +34,17 @@ public class NivelPanel extends JPanel {
         super.paintComponent(g);
         Graphics2D g2d = (Graphics2D) g;
         
+        //fondo
         g2d.setColor(new Color(25, 25, 45));
         g2d.fillRect(0, 0, getWidth(), getHeight());
         
+        /* SUELO (SE QUITO PARA PRIORIZAR PLATAFORMAS)
         g2d.setColor(new Color(70, 45, 20));
         g2d.fillRect(0, sueloY, getWidth(), getHeight() - sueloY);
         
         g2d.setColor(new Color(110, 75, 30));
         g2d.fillRect(0, sueloY, getWidth(), 6);
-    
+        */
         if(plataformas != null) {
             for(Rectangle p : plataformas) {
                 g2d.setColor(new Color(190, 140, 40));
