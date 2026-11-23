@@ -16,6 +16,8 @@ import vista.NivelPanel;
 import persistencia.GestionArchivo;
 import modelo.Partida;
 import javax.swing.JOptionPane;
+import javax.swing.JLayeredPane;
+import vista.PausaMenu;
 
 public class JuegoControlador implements KeyListener, ActionListener {
     
@@ -28,6 +30,9 @@ public class JuegoControlador implements KeyListener, ActionListener {
     //Declaramos los atributos para el guardado y carga de la partida
     private Partida partida;
     private GestionArchivo gestion;
+    // Menu de pausa
+    private JLayeredPane capas;
+    private PausaMenu pausa;
     
     private boolean teclaIzquierda;      //la implementación de estos booleans me fixean el error de
     private boolean teclaDerecha;        //intercambio de velocidad al anternar entre izq y der
@@ -37,7 +42,7 @@ public class JuegoControlador implements KeyListener, ActionListener {
     private int numeroSala = 1;
     private final String rutaBase = "assets/niveles/";
 
-    public JuegoControlador(Pianista pianista, NivelPanel nivelPanel) {
+    public JuegoControlador(Pianista pianista, NivelPanel nivelPanel,JLayeredPane capas,PausaMenu pausa) {
         this.pianista = pianista;
         this.nivelPanel = nivelPanel;
         
@@ -53,11 +58,15 @@ public class JuegoControlador implements KeyListener, ActionListener {
         this.gestion = new GestionArchivo();
         
         
+        
         this.nivelPanel.setPlataformas(this.plataformas);
         this.nivelPanel.setProyectiles(this.proyectiles);
         this.nivelPanel.addKeyListener(this);
         this.nivelPanel.setFocusable(true);
         this.nivelPanel.requestFocusInWindow();
+        //esto permite que el controlador tenga acceso al JPanel
+        this.capas = capas;
+        this.pausa = pausa;
         
         this.timer = new Timer(16, this);
     }
@@ -65,6 +74,22 @@ public class JuegoControlador implements KeyListener, ActionListener {
     public void iniciarJuego() {
         this.timer.start();      //timer de 16mil seg
     }
+    public void abrirMenuPausa() {
+    if (pausa != null && pausa.isVisible()) {
+        return;
+    }
+
+    timer.stop();
+
+    teclaIzquierda = false;
+    teclaDerecha = false;
+    disparoPresionado = false;
+
+    pausa.mostrar();
+    capas.repaint();
+    }   
+    
+    
     
     @Override
     public void actionPerformed(ActionEvent e) {
@@ -202,6 +227,11 @@ public class JuegoControlador implements KeyListener, ActionListener {
     @Override
     public void keyPressed(KeyEvent e) {
         int codigo = e.getKeyCode();
+        
+        if (codigo == KeyEvent.VK_ESCAPE) {
+            abrirMenuPausa();
+            return;
+        }
         
         if(codigo == KeyEvent.VK_LEFT || codigo == KeyEvent.VK_A) {     //botones de izquierda
             teclaIzquierda = true;
