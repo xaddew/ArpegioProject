@@ -9,18 +9,22 @@ import java.util.ArrayList;
 
 public class GestorNivel {
     
-    private static final int tamanioBloque = 40;
-    private static final int columnasFila = 20;
+    public static class ContenidoNivel {
+        public ArrayList<Rectangle> plataformas = new ArrayList<>();
+        public ArrayList<Rectangle> bloquesDanio = new ArrayList<>();
+        public ArrayList<Rectangle> bloquesMuerte = new ArrayList<>();
+    }
     
-    public static ArrayList<Rectangle> cargarNivel(String rutaArchivo) {
-        ArrayList<Rectangle> plataformas = new ArrayList<>();
-        File archivo = new File(rutaArchivo);
+    public static ContenidoNivel cargarNivel(String rutaArchivo) {
+        ContenidoNivel nivel = new ContenidoNivel();
+        int tamanioBloque = 40;
         
+        File archivo = new File(rutaArchivo);
         System.out.println("Buscando archivo en: " + archivo.getAbsolutePath());
         
         if(!archivo.exists()) {
             System.err.println("El archivo no existe en esta ruta.");
-            return plataformas;
+            return nivel;
         }
         
         try (BufferedReader br = new BufferedReader(new FileReader(rutaArchivo))) {
@@ -37,12 +41,20 @@ public class GestorNivel {
                 
                 for(int columnas = 0; columnas < valores.length; columnas++) {
                     int tipo = Integer.parseInt(valores[columnas]);
+                    int posX = columnas * tamanioBloque;
+                    int posY = fila * tamanioBloque;
                     
+                    //plataforma sólida
                     if(tipo == 1) {
-                        int posX = columnas * tamanioBloque;
-                        int posY = fila * tamanioBloque;
-                        System.out.println("Plataforma " + plataformas.size() + " en X: " + posX + ", Y: " + posY);
-                        plataformas.add(new Rectangle(posX, posY, tamanioBloque, tamanioBloque));
+                        nivel.plataformas.add(new Rectangle(posX, posY, tamanioBloque, tamanioBloque));
+                    }
+                    
+                    else if(tipo == 2) {
+                        nivel.bloquesDanio.add(new Rectangle(posX, posY, tamanioBloque, tamanioBloque));
+                    }
+                    
+                    else if(tipo == 3) {
+                        nivel.bloquesMuerte.add(new Rectangle(posX, posY, tamanioBloque, tamanioBloque));
                     }
                 }
                 fila++;
@@ -53,12 +65,10 @@ public class GestorNivel {
             e.printStackTrace();
         }
         
-        System.out.println("Plataformas cargadas con éxito: " + plataformas.size());
-        return plataformas;
+        System.out.println("Nivel cargado -> Plataformas: " + nivel.plataformas.size()
+                          +" | Danio " + nivel.bloquesDanio.size()
+                          +" | Muerte: " + nivel.bloquesMuerte.size());
+        return nivel;
         
-    }
-    
-    public static ArrayList<Rectangle> cargarNivel1() {
-        return cargarNivel("sala1.csv");
     }
 } 

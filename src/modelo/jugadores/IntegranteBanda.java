@@ -22,6 +22,9 @@ public abstract class IntegranteBanda {
     private long ultimoDisparo;
     private int cooldownDisparo;
     
+    private long ultimoDanioRecibido;
+    private final long cooldownInvulnerabilidad = 1000;
+    
     private final int gravedad = 1;
 
     public IntegranteBanda(int posX, int posY, int ancho, int alto, int vidaMax) {
@@ -39,11 +42,37 @@ public abstract class IntegranteBanda {
         
         this.ultimoDisparo = 0;
         this.cooldownDisparo = 350;
+        this.ultimoDanioRecibido = 0;
     }
 
     // ancho, alto y enSuelo no agregué setters pq no hace falta modificar el valor de ninguno de esos.
     
     public abstract void mover();       //el asbtract de mover que debe heredarse en todos los personajes jugables
+    
+    public void moverX(ArrayList<Rectangle> plataformas) {
+        this.posX += velocidadX;
+        
+        if(velocidadX > 0) {
+            setMirandoDer(true);
+        }
+        
+        else if(velocidadX < 0) {
+            setMirandoDer(false);
+        }
+        
+        if(plataformas != null) {
+            for(Rectangle p : plataformas) {
+                if(getHitbox().intersects(p)) {
+                    if(velocidadX > 0) {
+                        this.posX = p.x - this.ancho;
+                    }
+                    else if(velocidadX < 0) {
+                        this.posX = p.x + p.width;
+                    }
+                }
+            }
+        }
+    }
     
     public boolean puedoDisparar() {
         long tiempoActual = System.currentTimeMillis();
@@ -63,14 +92,8 @@ public abstract class IntegranteBanda {
         //fix para que el jugador no pueda subir por debajo de las plataformas
         if(plataformas != null) {
             for (Rectangle p : plataformas) {
-                Rectangle hitbox = getHitbox();
-                if(hitbox.intersects(p)) {
-                    int posXPrevio = this.posX - this.velocidadX;
-                    int piesPrevios = (this.posY + this.alto) - this.velocidadY;
-                    int cabezaPrevia = this.posY - this.velocidadY;
-                    
-                    //aterrizaje /caminar en plataforma (se agregar una evaluación primero)
-                    if(this.velocidadY >= 0 && (this.posY + this.alto - this.velocidadY <= p.y + 12)) {
+                if(getHitbox().intersects(p)) {
+                    if(velocidadY >= 0) {
                         this.posY = p.y - this.alto;
                         this.velocidadY = 0;
                         this.enSuelo = true;
@@ -79,26 +102,14 @@ public abstract class IntegranteBanda {
                         break;
                     }
                     
-                    //choque cabeza techo
-                    else if (this.velocidadY < 0 && (this.posY - this.velocidadY) >= (p.y + p.height -12)) {
+                    else if (velocidadY < 0) {
                         this.posY = p.y + p.height;
                         this.velocidadY = 0;
                         break;
                     }
-                    
-                    //colision izq
-                    else if(this.velocidadX > 0 && (posXPrevio + this.ancho) <= p.x + 8) {
-                        this.posX = p.x - this.ancho;
-                    } 
-                    
-                    //colision der
-                    else if(this.velocidadX < 0 && posXPrevio >= (p.x + p.width - 8)) {
-                        this.posX = p.x + p.width;
-                    }
                 }
             }
-        }
-    
+        }  
         if(!pisandoPlataforma) {
             this.enSuelo = false;
         }
@@ -108,14 +119,17 @@ public abstract class IntegranteBanda {
         
     }
     
-    private int esteAlto() {
-        return this.alto;
+    public boolean esInvulnerable() {
+        return (System.currentTimeMillis() - ultimoDanioRecibido) < cooldownInvulnerabilidad;
     }
     
     public void recibirDanio(int cantidad) {
-        this.vida -= cantidad;
-        if(this.vida < 0) {
-            this.vida = 0;
+        if(!esInvulnerable()) {
+            this.vida -= cantidad;
+            if(this.vida < 0) {
+                this.vida = 0;
+            }
+            this.ultimoDanioRecibido = System.currentTimeMillis();
         }
     }
     

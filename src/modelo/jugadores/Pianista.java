@@ -63,7 +63,7 @@ public class Pianista extends IntegranteBanda {
         this.saltosRealizados = saltosRealizados;
     }
     
-    public void reiniciar(){
+    public void reiniciar() {
         setPosX(100);
         setPosY(400);
         
@@ -77,8 +77,6 @@ public class Pianista extends IntegranteBanda {
         
         setSaltosRealizados(0);
         setUltimoDisparo(0);
-        
-        
     }
     
     

@@ -16,6 +16,8 @@ public class NivelPanel extends JPanel {
     private Pianista pianista;
     private ArrayList<Proyectil> proyectiles = new ArrayList<>();
     private ArrayList<Rectangle> plataformas = new ArrayList<>();
+    private ArrayList<Rectangle> bloquesDanio = new ArrayList<>();
+    private ArrayList<Rectangle> bloquesMuerte = new ArrayList<>();
     
     private final int anchoPanel = 800;
     private final int altoPanel = 600;
@@ -38,13 +40,7 @@ public class NivelPanel extends JPanel {
         g2d.setColor(new Color(25, 25, 45));
         g2d.fillRect(0, 0, getWidth(), getHeight());
         
-        /* SUELO (SE QUITO PARA PRIORIZAR PLATAFORMAS)
-        g2d.setColor(new Color(70, 45, 20));
-        g2d.fillRect(0, sueloY, getWidth(), getHeight() - sueloY);
-        
-        g2d.setColor(new Color(110, 75, 30));
-        g2d.fillRect(0, sueloY, getWidth(), 6);
-        */
+        //plataformas
         if(plataformas != null) {
             for(Rectangle p : plataformas) {
                 g2d.setColor(new Color(190, 140, 40));
@@ -55,6 +51,32 @@ public class NivelPanel extends JPanel {
                 
                 g2d.setColor(new Color(90, 60, 15));
                 g2d.drawRect(p.x, p.y, p.width, p.height);
+            }
+        }
+        
+        //bloqueDanio
+        if(bloquesDanio != null) {
+            for(Rectangle p : bloquesDanio) {
+                g2d.setColor(new Color(220, 60, 40));
+                g2d.fillRect(p.x, p.y, p.width, p.height);
+                
+                g2d.setColor(new Color(255, 130, 110));
+                g2d.fillRect(p.x, p.y, p.width, 4);
+                
+                g2d.setColor(new Color(120, 20, 10));
+                g2d.drawRect(p.x, p.y, p.width, p.height);
+            }
+        }
+     
+        //bloqueMuerte
+        if(bloquesMuerte != null) {
+            for(Rectangle p : bloquesMuerte) {
+                g2d.setColor(new Color(90, 15, 25, 80));
+                g2d.fillRect(p.x, p.y, p.width, p.height);
+                
+                g2d.setColor(new Color(160, 30, 45, 120));
+                g2d.fillRect(p.x, p.y, p.width, p.height);
+
             }
         }
         
@@ -124,5 +146,13 @@ public class NivelPanel extends JPanel {
     
     public void setProyectiles(ArrayList<Proyectil> proyectiles) {
         this.proyectiles = proyectiles;
-    }        
+    }
+    
+    public void setBloquesDanio(ArrayList<Rectangle> bloquesDanio) {
+        this.bloquesDanio = bloquesDanio;
+    }
+    
+    public void setBloquesMuerte(ArrayList<Rectangle> bloquesMuerte) {
+        this.bloquesMuerte = bloquesMuerte;
+    }
 }

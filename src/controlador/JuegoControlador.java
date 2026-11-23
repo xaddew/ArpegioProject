@@ -17,6 +17,7 @@ import persistencia.GestionArchivo;
 import modelo.Partida;
 import javax.swing.JOptionPane;
 import javax.swing.JLayeredPane;
+import modelo.gestores.GestorNivel.ContenidoNivel;
 import vista.PausaMenu;
 
 public class JuegoControlador implements KeyListener, ActionListener {
@@ -24,12 +25,18 @@ public class JuegoControlador implements KeyListener, ActionListener {
     private Pianista pianista;
     private NivelPanel nivelPanel;
     private ArrayList<Proyectil> proyectiles;
+    
+    //tipos de bloques
     private ArrayList<Rectangle> plataformas;
+    private ArrayList<Rectangle> bloquesDanio;
+    private ArrayList<Rectangle> bloquesMuerte;
+    
     private Timer timer;
     
     //Declaramos los atributos para el guardado y carga de la partida
     private Partida partida;
     private GestionArchivo gestion;
+    
     // Menu de pausa
     private JLayeredPane capas;
     private PausaMenu pausa;
@@ -47,9 +54,12 @@ public class JuegoControlador implements KeyListener, ActionListener {
         this.nivelPanel = nivelPanel;
         
         //carga de la sala inicial
-        this.plataformas = GestorNivel.cargarNivel("assets/niveles/sala1.csv");
-        this.proyectiles = new ArrayList<>();
+        ContenidoNivel datosIniciales = GestorNivel.cargarNivel("assets/niveles/sala1.csv");
+        this.plataformas = datosIniciales.plataformas;
+        this.bloquesDanio = datosIniciales.bloquesDanio;
+        this.bloquesMuerte = datosIniciales.bloquesMuerte;
         
+        this.proyectiles = new ArrayList<>();
         this.disparoPresionado = false;
         
         //ajustes de partida
@@ -57,13 +67,15 @@ public class JuegoControlador implements KeyListener, ActionListener {
         this.partida.agregarIntegrante(pianista);
         this.gestion = new GestionArchivo();
         
-        
-        
-        this.nivelPanel.setPlataformas(this.plataformas);
+        this.nivelPanel.setPlataformas(this.plataformas); 
+        this.nivelPanel.setBloquesDanio(this.bloquesDanio); 
+        this.nivelPanel.setBloquesMuerte(this.bloquesMuerte);
         this.nivelPanel.setProyectiles(this.proyectiles);
+        
         this.nivelPanel.addKeyListener(this);
         this.nivelPanel.setFocusable(true);
         this.nivelPanel.requestFocusInWindow();
+        
         //esto permite que el controlador tenga acceso al JPanel
         this.capas = capas;
         this.pausa = pausa;
@@ -74,22 +86,26 @@ public class JuegoControlador implements KeyListener, ActionListener {
     public void iniciarJuego() {
         this.timer.start();      //timer de 16mil seg
     }
+    
     public void abrirMenuPausa() {
-    if (pausa != null && pausa.isVisible()) {
-        return;
+        if (pausa != null && pausa.isVisible()) {
+            return;
+        }
+
+        timer.stop();
+
+        teclaIzquierda = false;
+        teclaDerecha = false;
+        disparoPresionado = false;
+
+        pausa.mostrar();
+        capas.repaint();
     }
-
-    timer.stop();
-
-    teclaIzquierda = false;
-    teclaDerecha = false;
-    disparoPresionado = false;
-
-    pausa.mostrar();
-    capas.repaint();
-    }   
+    
     public void continuarJuego(){
-        pausa.cerrar();
+        if(pausa != null) {
+            pausa.cerrar();
+        }
         
         teclaDerecha = false;
         teclaIzquierda = false;
@@ -98,8 +114,8 @@ public class JuegoControlador implements KeyListener, ActionListener {
         
         timer.start();
         nivelPanel.requestFocusInWindow();
-        
     }
+    
     public void salirJuego(){
         timer.stop();
         java.awt.Window ventana = javax.swing.SwingUtilities.getWindowAncestor(nivelPanel);
@@ -107,21 +123,33 @@ public class JuegoControlador implements KeyListener, ActionListener {
             ventana.dispose();
         }
     }
+    
     public void reiniciarJuego(){
         
         timer.stop();
-
-        // Reiniciamos al personaje
-        pianista.reiniciar();
-
-        // Reiniciamos los datos de la partida
-        partida.reiniciar();
+        
+        if(pianista != null) {
+            pianista.reiniciar();
+            pianista.setVida(pianista.getVidaMax());
+        }
+        
+        if(partida != null) {
+            pianista.reiniciar();
+        }
+        
         numeroSala = 1; //Volvemos a la primera sala
-        plataformas = GestorNivel.cargarNivel(obtenerRutaSala(numeroSala));
+        
+        ContenidoNivel datos = GestorNivel.cargarNivel(obtenerRutaSala(numeroSala));
+        this.plataformas = datos.plataformas;
+        this.bloquesDanio = datos.bloquesDanio;
+        this.bloquesMuerte = datos.bloquesMuerte;
+        
+        this.nivelPanel.setPlataformas(this.plataformas);
+        this.nivelPanel.setBloquesDanio(this.bloquesDanio);
+        this.nivelPanel.setBloquesMuerte(this.bloquesMuerte);
         
         //Eliminamos los proyectiles anteriores
         proyectiles.clear();
-        
         
         //Se reestablecen la teclas
         teclaDerecha = false;
@@ -129,27 +157,60 @@ public class JuegoControlador implements KeyListener, ActionListener {
         disparoPresionado = false;
         
         //Se cierra el menu de pausa
-        pausa.cerrar();
+        if(pausa != null) {
+            pausa.cerrar();
+        }
+        
         nivelPanel.repaint();
         nivelPanel.requestFocusInWindow();
                 
-         timer.start();
-         
+        timer.start();
     }
-    
-    
-    
-    
+
     @Override
     public void actionPerformed(ActionEvent e) {
         actualizarMovimientoJugador();
-        pianista.mover();
+        pianista.moverX(plataformas);
         pianista.aplicarGravedad(nivelPanel.getSueloY(), plataformas);
         actualizarProyectiles();
         
+        comprobarColisionTrampas();
         comprobarCambiosSala(); //verificacion si es que cruzó algun borde
         
         nivelPanel.repaint();
+    }
+    
+    private void comprobarColisionTrampas() {
+        if(pianista == null || !pianista.estaVivo()) {
+            return;
+        }
+        
+        Rectangle hitbox = pianista.getHitbox();
+        
+        //bloques tipo 2 (danio)
+        if(bloquesDanio != null) {
+            for(Rectangle b : bloquesDanio) {
+                if(hitbox.intersects(b)) {
+                    if(!pianista.esInvulnerable()) {
+                        pianista.recibirDanio(1);
+                        pianista.setVelocidadY(-7); 
+                    }
+                    break;
+                }
+            }
+        }
+        
+        if(bloquesMuerte != null) {
+            for(Rectangle b : bloquesMuerte) {
+                if(hitbox.intersects(b)) {
+                    pianista.setVida(0);
+                    mostrarMensaje("Has muerto!");
+                    pianista.recibirDanio((pianista.getVidaMax()));
+                    intentarCambiarSala(1, 10, 400);
+                    break;
+                }
+            }
+        }
     }
     
     private String obtenerRutaSala(int numero) {
@@ -159,11 +220,11 @@ public class JuegoControlador implements KeyListener, ActionListener {
     private void comprobarCambiosSala() {
         int anchoJugador = pianista.getAncho();
         
-        //derecha -> avanza a la siguiente sala
+        //derecha -> avanzar horizontal
         if(pianista.getPosX() >= 800 - anchoJugador) {
             intentarCambiarSala(numeroSala + 1, 10, pianista.getPosY());
         }
-        
+        //izquierda -> retroceder horizontal
         else if (pianista.getPosX() <= 0) {
             if(numeroSala > 1) {
                 intentarCambiarSala(numeroSala - 1, 800 - anchoJugador - 10, pianista.getPosY());
@@ -172,29 +233,28 @@ public class JuegoControlador implements KeyListener, ActionListener {
                 pianista.setPosX(0);
             }
         }
-        
-        else if (pianista.getPosY()>= 550) {
-            intentarCambiarSala(numeroSala + 1, pianista.getPosX() , 10);
-        }
-        
-        else if(pianista.getPosY() <= 0) {
-            intentarCambiarSala(numeroSala + 1, pianista.getPosX(), 470);
-        }
     }
     
     private void intentarCambiarSala(int nuevaSala, int nuevaPosX, int nuevaPosY) {
         String rutaNueva = rutaBase + "sala" + nuevaSala + ".csv";
-        ArrayList<Rectangle> nuevasPlataformas = GestorNivel.cargarNivel(rutaNueva);
+        ContenidoNivel datosNivel = GestorNivel.cargarNivel(rutaNueva);
         
-        if(!nuevasPlataformas.isEmpty()) {
+        if (!datosNivel.plataformas.isEmpty() || !datosNivel.bloquesDanio.isEmpty() || !datosNivel.bloquesMuerte.isEmpty()) {
             this.numeroSala = nuevaSala;
-            this.plataformas = nuevasPlataformas;
+            
+            this.plataformas = datosNivel.plataformas;
+            this.bloquesDanio = datosNivel.bloquesDanio;
+            this.bloquesMuerte = datosNivel.bloquesMuerte;
+            
             this.nivelPanel.setPlataformas(this.plataformas);
+            this.nivelPanel.setBloquesDanio(this.bloquesDanio);
+            this.nivelPanel.setBloquesMuerte(this.bloquesMuerte);
+            
             this.proyectiles.clear();
             
             this.pianista.setPosX(nuevaPosX);
             this.pianista.setPosY(nuevaPosY);
-            System.out.println("Transición exitosa a: " + rutaNueva);
+            System.out.println("Transicion exitosa a: " + rutaNueva);
         }
         else {
             if(pianista.getPosX() >= 800 - pianista.getAncho()) {
