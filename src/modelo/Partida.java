@@ -107,4 +107,10 @@ public class Partida {
     public boolean eliminarIntegrante(IntegranteBanda integrante) {
         return integrantes.remove(integrante);
     }
+    
+    public void reiniciar(){
+        this.PuntajeActual = 0;
+        this.cantidadVidas = 3;
+        this.ataquemedidor = 0;
+    }
 }
