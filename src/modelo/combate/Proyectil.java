@@ -22,7 +22,7 @@ public class Proyectil {
     private int tipoInstrumento;        //0 = piano - 1 = saxofon - 2 = bateria
     private Color color;
 
-    public Proyectil(int posX, int posY, boolean direccionD) {
+    public Proyectil(int posX, int posY, boolean direccionD, int tipoInstrumento) {
         this.posX = posX;
         this.posY = posY;
         this.direccionD = direccionD;
