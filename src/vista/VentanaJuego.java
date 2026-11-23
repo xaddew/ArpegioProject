@@ -60,7 +60,7 @@ public class VentanaJuego extends JFrame {
         controlador = new JuegoControlador(pianista, nivelPanel,capas,pausa);
         
         pausa.onContinuar(e -> controlador.continuarJuego());
-        
+        pausa.onReiniciar(e -> controlador.reiniciarJuego());
         pausa.onSalir(e -> controlador.salirJuego());
 
 
