@@ -37,7 +37,7 @@ public class JuegoControlador implements KeyListener, ActionListener {
     public JuegoControlador(Pianista pianista, NivelPanel nivelPanel) {
         this.pianista = pianista;
         this.nivelPanel = nivelPanel;
-        this.plataformas = GestorNivel.cargarNivel("assets/niveles/mundo1/sala1.csv");
+        this.plataformas = GestorNivel.cargarNivel("assets/niveles/sala1.csv");
         this.proyectiles = new ArrayList<>();
         this.disparoPresionado = false;
         
