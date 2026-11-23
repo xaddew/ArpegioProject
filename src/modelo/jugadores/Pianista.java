@@ -14,7 +14,7 @@ public class Pianista extends IntegranteBanda {
     private final int maxSaltos = 2;
 
     public Pianista(int posX, int posY) {
-        super(posX, posY, 30, 50, 3);
+        super(posX, posY, 30, 37, 3);
         this.saltosRealizados = 0;
     }
     
@@ -50,8 +50,8 @@ public class Pianista extends IntegranteBanda {
         }
         registrarDisparo();
         
-        int origenX = isMirandoDer() ? (getPosX() + getAlto()) : (getPosX() -12);
-        int origenY = getPosY() + (getAncho() / 2) - 6;
+        int origenX = isMirandoDer() ? (getPosX() + getAncho()) : (getPosX() - 12);
+        int origenY = getPosY() + (getAlto() / 2) - 6;
         return new Proyectil(origenX, origenY, isMirandoDer());
     }
     
