@@ -20,6 +20,9 @@ public class PausaMenu extends JPanel {
         initComponents();
         jPanel1.setOpaque(false);
     }
+    
+    //LLamadas a las funciones de accion
+    
     public void onContinuar(java.awt.event.ActionListener l){
         btnContinuar.addActionListener(l);
     }
