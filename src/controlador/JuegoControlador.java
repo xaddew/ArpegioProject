@@ -88,6 +88,27 @@ public class JuegoControlador implements KeyListener, ActionListener {
     pausa.mostrar();
     capas.repaint();
     }   
+    public void continuarJuego(){
+        pausa.cerrar();
+        
+        teclaDerecha = false;
+        teclaIzquierda = false;
+        
+        disparoPresionado = false;
+        
+        timer.start();
+        nivelPanel.requestFocusInWindow();
+        
+    }
+    public void salirJuego(){
+        timer.stop();
+        java.awt.Window ventana = javax.swing.SwingUtilities.getWindowAncestor(nivelPanel);
+        if (ventana != null){
+            ventana.dispose();
+        }
+    }
+    
+    
     
     
     
