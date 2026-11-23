@@ -1,6 +1,7 @@
 
 package modelo.combate;
 
+import java.awt.Color;
 import java.awt.Rectangle;
 
 public class Proyectil {
@@ -17,17 +18,41 @@ public class Proyectil {
     
     private int distanciaRec;
     private final int alcanceMax = 450;
+    
+    private int tipoInstrumento;        //0 = piano - 1 = saxofon - 2 = bateria
+    private Color color;
 
     public Proyectil(int posX, int posY, boolean direccionD) {
         this.posX = posX;
         this.posY = posY;
-        this.ancho = 12;
-        this.alto = 12;
-        this.velocidad = 10;
         this.direccionD = direccionD;
         this.activo = true;
-        this.danio = 1;
         this.distanciaRec = 0;
+        this.tipoInstrumento = tipoInstrumento;
+        
+        switch (tipoInstrumento) {
+            case 1: //saxofon (rapido)
+                this.ancho = 10;
+                this.alto = 10;
+                this.velocidad = 15;
+                this.danio = 1;
+                this.color = Color.CYAN;
+                break;
+            case 2: //bateria (rompe escudos)
+                this.ancho = 18;
+                this.alto = 18;
+                this.velocidad = 8;
+                this.danio = 2;
+                this.color = Color.MAGENTA;
+                break;
+            case 3: //piano (default)
+                this.ancho = 12;
+                this.alto = 12;
+                this.velocidad = 10;
+                this.danio = 1;
+                this.color = Color.YELLOW;
+                break;
+        }
     }
     
     public void mover() {
