@@ -107,7 +107,35 @@ public class JuegoControlador implements KeyListener, ActionListener {
             ventana.dispose();
         }
     }
-    
+    public void reiniciarJuego(){
+        
+        timer.stop();
+
+        // Reiniciamos al personaje
+        pianista.reiniciar();
+
+        // Reiniciamos los datos de la partida
+        partida.reiniciar();
+        numeroSala = 1; //Volvemos a la primera sala
+        plataformas = GestorNivel.cargarNivel(obtenerRutaSala(numeroSala));
+        
+        //Eliminamos los proyectiles anteriores
+        proyectiles.clear();
+        
+        
+        //Se reestablecen la teclas
+        teclaDerecha = false;
+        teclaIzquierda = false;
+        disparoPresionado = false;
+        
+        //Se cierra el menu de pausa
+        pausa.cerrar();
+        nivelPanel.repaint();
+        nivelPanel.requestFocusInWindow();
+                
+         timer.start();
+         
+    }
     
     
     
