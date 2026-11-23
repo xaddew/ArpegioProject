@@ -167,6 +167,8 @@ public abstract class IntegranteBanda {
         if(vida > vidaMax) {
             this.alto = vidaMax;
         } else if (this.vida < 0) {
+            this.vida = 0;
+        }else{ //Para restaurar la vida del personaje
             this.vida = vida;
         }
     }
