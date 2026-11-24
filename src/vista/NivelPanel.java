@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import javax.swing.JPanel;          //trae el componente de interfaz grafica
 import modelo.combate.Proyectil;
 import modelo.jugadores.Pianista;
+import modelo.enemigos.Enemigo;
 
 
 public class NivelPanel extends JPanel {
@@ -18,6 +19,7 @@ public class NivelPanel extends JPanel {
     private ArrayList<Rectangle> plataformas = new ArrayList<>();
     private ArrayList<Rectangle> bloquesDanio = new ArrayList<>();
     private ArrayList<Rectangle> bloquesMuerte = new ArrayList<>();
+    private ArrayList<Enemigo> enemigos = new ArrayList<>();
     
     private final int anchoPanel = 800;
     private final int altoPanel = 600;
@@ -35,6 +37,9 @@ public class NivelPanel extends JPanel {
     public void paintComponent(Graphics g) {
         super.paintComponent(g);
         Graphics2D g2d = (Graphics2D) g;
+        //Dibujamos los enemigos
+      
+      
         
         //fondo
         g2d.setColor(new Color(25, 25, 45));
@@ -113,7 +118,39 @@ public class NivelPanel extends JPanel {
             }
         }
         dibujarHUD(g2d);
+        
+        for (Enemigo e : enemigos) {
+            if (e.estaVivo()) {
+                g2d.setColor(Color.RED);
+                g2d.fillRect(
+                    e.getPosX(),
+                    e.getPosY(),
+                    e.getAncho(),
+                    e.getAlto()
+                );
+                // Barra de vida
+                int anchoBarra = e.getAncho();
+                int vidaActual = e.getVida();
+                int vidaMaxima = e.getVidaMax();
+
+                int anchoVida = (anchoBarra * vidaActual) / vidaMaxima;
+
+                g2d.setColor(Color.BLACK);
+                g2d.fillRect(e.getPosX(), e.getPosY() - 10, anchoBarra, 5);
+
+                g2d.setColor(Color.GREEN);
+                g2d.fillRect(e.getPosX(), e.getPosY() - 10, anchoVida, 5);
+                
+                
+            }
+        }
     }
+
+    public void setEnemigos(ArrayList<Enemigo> enemigos) {
+        this.enemigos = enemigos;
+    }
+    
+    
     
     private void dibujarHUD(Graphics2D g2d) {
         if(pianista == null) {
