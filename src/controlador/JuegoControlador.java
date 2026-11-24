@@ -47,6 +47,7 @@ public class JuegoControlador implements KeyListener, ActionListener {
     
     //coords de la matriz de salas
     private int numeroSala = 1;
+    private final int maxSalas = 5;     //LIMITE DE SALAS PARA TERMINAR EL JUEGO
     private final String rutaBase = "assets/niveles/";
 
     public JuegoControlador(Pianista pianista, NivelPanel nivelPanel,JLayeredPane capas,PausaMenu pausa) {
@@ -222,8 +223,14 @@ public class JuegoControlador implements KeyListener, ActionListener {
         
         //derecha -> avanzar horizontal
         if(pianista.getPosX() >= 800 - anchoJugador) {
-            intentarCambiarSala(numeroSala + 1, 10, pianista.getPosY());
+            if(numeroSala >= maxSalas) {
+                mostrarVictoria();
+            }
+            else {
+                intentarCambiarSala(numeroSala + 1, 10, pianista.getPosY());
+            }
         }
+        
         //izquierda -> retroceder horizontal
         else if (pianista.getPosX() <= 0) {
             if(numeroSala > 1) {
@@ -235,8 +242,15 @@ public class JuegoControlador implements KeyListener, ActionListener {
         }
     }
     
+    private void mostrarVictoria() {
+        timer.stop();
+        JOptionPane.showMessageDialog(nivelPanel, "¡Has terminado el Arpegio!","\n Gracias por jugar :)", JOptionPane.INFORMATION_MESSAGE);
+        reiniciarJuego();
+    }
+    
     private void intentarCambiarSala(int nuevaSala, int nuevaPosX, int nuevaPosY) {
-        String rutaNueva = rutaBase + "sala" + nuevaSala + ".csv";
+        String rutaNueva = obtenerRutaSala(nuevaSala);
+        //String rutaNueva = rutaBase + "sala" + nuevaSala + ".csv";
         ContenidoNivel datosNivel = GestorNivel.cargarNivel(rutaNueva);
         
         if (!datosNivel.plataformas.isEmpty() || !datosNivel.bloquesDanio.isEmpty() || !datosNivel.bloquesMuerte.isEmpty()) {
@@ -293,7 +307,6 @@ public class JuegoControlador implements KeyListener, ActionListener {
             
         }catch(IOException ex){
             mostrarMensaje("No se pudo guardar la partida: " + ex.getMessage());
-            
         }
     }
     
@@ -311,15 +324,16 @@ public class JuegoControlador implements KeyListener, ActionListener {
             mostrarMensaje("No se pudo cargar la partida: " + ex.getMessage());
         }
     }
+    
     //Asigna el nombre al jugador (lanza IllegalA si no es valido
     public void setNombreJugador(String nombre){
         partida.setJugadorNombre(nombre);
     }
+    
     //Carga la partida guardada sin mostrar aviso (solo se usa desde la pantalla de inicio)
     public void cargarPartidaGuardada() throws IOException{
         gestion.cargarPartida(partida);
-        proyectiles.clear();
-        
+        proyectiles.clear(); 
     }
  
     public void mostrarMensaje(String mensaje){
@@ -340,6 +354,10 @@ public class JuegoControlador implements KeyListener, ActionListener {
         if (codigo == KeyEvent.VK_ESCAPE) {
             abrirMenuPausa();
             return;
+        }
+        
+        if(codigo == KeyEvent.VK_Q) {
+            pianista.cambiarInstrumento();
         }
         
         if(codigo == KeyEvent.VK_LEFT || codigo == KeyEvent.VK_A) {     //botones de izquierda

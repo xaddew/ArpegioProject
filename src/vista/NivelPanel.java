@@ -80,26 +80,37 @@ public class NivelPanel extends JPanel {
             }
         }
         
-        if(plataformas != null) {
+        //proyectiles
+        if(proyectiles != null) {
             for(Proyectil p : proyectiles) {
                 if(p.isActivo()) {
-                    g2d.setColor(Color.YELLOW);
+                    g2d.setColor(p.getColor());
                     g2d.fillOval(p.getPosX(), p.getPosY(), p.getAncho(), p.getAlto());
-                    g2d.setColor(Color.ORANGE);
+                    g2d.setColor(Color.WHITE);
                     g2d.drawOval(p.getPosX(), p.getPosY(), p.getAncho(), p.getAlto());
                 }
             }
         }
+        
+        //pianista
         if(pianista != null && pianista.estaVivo()) {
-            g2d.setColor(new Color(40, 130, 230));
-            g2d.fillRect(pianista.getPosX(), pianista.getPosY(), pianista.getAncho(), pianista.getAlto());
+            boolean dibujable = true;
             
-            g2d.setColor(new Color(15, 60, 130));
-            g2d.fillRect(pianista.getPosX(), pianista.getPosY(), pianista.getAncho(), pianista.getAlto());
+            if(pianista.esInvulnerable()) {
+                dibujable = (System.currentTimeMillis() / 100) % 2 == 0;
+            }
             
-            g2d.setColor(Color.WHITE);
-            int ojoX = pianista.isMirandoDer() ? (pianista.getPosX() + pianista.getAncho() - 8) : (pianista.getPosX() + 3);
-            g2d.fillRect(ojoX, pianista.getPosY() + 8, 5, 5);
+            if(dibujable) {
+                g2d.setColor(new Color(40, 130, 230));
+                g2d.fillRect(pianista.getPosX(), pianista.getPosY(), pianista.getAncho(), pianista.getAlto());
+            
+                g2d.setColor(new Color(15, 60, 130));
+                g2d.fillRect(pianista.getPosX(), pianista.getPosY(), pianista.getAncho(), pianista.getAlto());
+            
+                g2d.setColor(Color.WHITE);
+                int ojoX = pianista.isMirandoDer() ? (pianista.getPosX() + pianista.getAncho() - 8) : (pianista.getPosX() + 3);
+                g2d.fillRect(ojoX, pianista.getPosY() + 8, 5, 5);
+            }
         }
         dibujarHUD(g2d);
     }

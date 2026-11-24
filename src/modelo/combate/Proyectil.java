@@ -17,7 +17,7 @@ public class Proyectil {
     private int danio;
     
     private int distanciaRec;
-    private final int alcanceMax = 450;
+    private int alcanceMax;
     
     private int tipoInstrumento;        //0 = piano - 1 = saxofon - 2 = bateria
     private Color color;
@@ -32,25 +32,28 @@ public class Proyectil {
         
         switch (tipoInstrumento) {
             case 1: //saxofon (rapido)
-                this.ancho = 10;
-                this.alto = 10;
-                this.velocidad = 15;
+                this.ancho = 7;
+                this.alto = 7;
+                this.velocidad = 55;
                 this.danio = 1;
+                this.alcanceMax = 300;
                 this.color = Color.CYAN;
                 break;
             case 2: //bateria (rompe escudos)
-                this.ancho = 18;
-                this.alto = 18;
-                this.velocidad = 8;
-                this.danio = 2;
+                this.ancho = 27;
+                this.alto = 27;
+                this.velocidad = 5;
+                this.danio = 4;
+                this.alcanceMax = 550;
                 this.color = Color.MAGENTA;
                 break;
-            case 3: //piano (default)
+            case 0: //piano (default)
                 this.ancho = 12;
                 this.alto = 12;
-                this.velocidad = 10;
-                this.danio = 1;
-                this.color = Color.YELLOW;
+                this.velocidad = 11;
+                this.danio = 2;
+                this.alcanceMax = 500;
+                this.color = Color.BLUE;
                 break;
         }
     }
@@ -116,4 +119,12 @@ public class Proyectil {
     public void setDanio(int danio) {
         this.danio = danio;
     }   
+
+    public Color getColor() {
+        return color;
+    }
+    
+    public int getTipoInstrumento() {
+        return tipoInstrumento;
+    }
 }
