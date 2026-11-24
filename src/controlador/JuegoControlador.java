@@ -19,12 +19,15 @@ import javax.swing.JOptionPane;
 import javax.swing.JLayeredPane;
 import modelo.gestores.GestorNivel.ContenidoNivel;
 import vista.PausaMenu;
+import modelo.enemigos.Enemigo;
+import modelo.enemigos.EnemigoMenor;
 
 public class JuegoControlador implements KeyListener, ActionListener {
     
     private Pianista pianista;
     private NivelPanel nivelPanel;
     private ArrayList<Proyectil> proyectiles;
+    private ArrayList<Enemigo> enemigos;
     
     //tipos de bloques
     private ArrayList<Rectangle> plataformas;
@@ -61,6 +64,9 @@ public class JuegoControlador implements KeyListener, ActionListener {
         this.bloquesMuerte = datosIniciales.bloquesMuerte;
         
         this.proyectiles = new ArrayList<>();
+        this.enemigos = new ArrayList<>();
+        this.enemigos.add(new EnemigoMenor(300, 480));
+        this.nivelPanel.setEnemigos(this.enemigos);
         this.disparoPresionado = false;
         
         //ajustes de partida
@@ -83,6 +89,11 @@ public class JuegoControlador implements KeyListener, ActionListener {
         
         this.timer = new Timer(16, this);
     }
+
+    public void setEnemigos(ArrayList<Enemigo> enemigos) {
+        this.enemigos = enemigos;
+    }
+    
     
     public void iniciarJuego() {
         this.timer.start();      //timer de 16mil seg
@@ -174,12 +185,26 @@ public class JuegoControlador implements KeyListener, ActionListener {
         pianista.moverX(plataformas);
         pianista.aplicarGravedad(nivelPanel.getSueloY(), plataformas);
         actualizarProyectiles();
-        
+        actualizarEnemigos();
         comprobarColisionTrampas();
         comprobarCambiosSala(); //verificacion si es que cruzó algun borde
+        actualizarProyectiles();
+        comprobarColisionesProyectilesEnemigos();
+        actualizarEnemigos();
         
         nivelPanel.repaint();
     }
+    private void actualizarEnemigos() {
+
+        for (Enemigo enemigo : enemigos) {
+
+            if (enemigo.estaVivo()) {
+                enemigo.mover();
+            }
+
+        }
+    }
+    
     
     private void comprobarColisionTrampas() {
         if(pianista == null || !pianista.estaVivo()) {
@@ -246,6 +271,26 @@ public class JuegoControlador implements KeyListener, ActionListener {
         timer.stop();
         JOptionPane.showMessageDialog(nivelPanel, "¡Has terminado el Arpegio!","\n Gracias por jugar :)", JOptionPane.INFORMATION_MESSAGE);
         reiniciarJuego();
+    }
+    
+    private void comprobarColisionesProyectilesEnemigos(){
+        for (int i = proyectiles.size() - 1 ; i >=0;i--){ //Recorremos los proyectiles desde el último hasta el primero.
+            Proyectil proyectil = proyectiles.get(i); //pbtenemos el proyectil actual
+            
+            if (!proyectil.isActivo()){
+                continue;
+            }
+            
+            for (Enemigo enemigo : enemigos){
+                if (enemigo.estaVivo() && proyectil.getHitbox().intersects(enemigo.getHitBox())){ 
+                    enemigo.recibirDanio(proyectil.getDanio());
+                    System.out.println("Vida del enemigo: " + enemigo.getVida());
+                    
+                    proyectil.setActivo(false);
+                    break;
+                }
+            }
+        }
     }
     
     private void intentarCambiarSala(int nuevaSala, int nuevaPosX, int nuevaPosY) {
