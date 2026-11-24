@@ -1,13 +1,11 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
+
 package modelo.enemigos;
 
-/**
- *
- * @author Chris
- */
-public class EnemigoMenor {
-    
+public class EnemigoMenor extends Enemigo {
+
+        public EnemigoMenor(int posX,int posY){
+            super(posX,posY,40,40,2,true,100,600,20);
+            
+        }
+          
 }
