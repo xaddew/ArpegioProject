@@ -20,6 +20,7 @@ public class NivelPanel extends JPanel {
     private ArrayList<Rectangle> bloquesDanio = new ArrayList<>();
     private ArrayList<Rectangle> bloquesMuerte = new ArrayList<>();
     private ArrayList<Enemigo> enemigos = new ArrayList<>();
+    private ArrayList<Rectangle> monedas = new ArrayList<>();
     
     private final int anchoPanel = 800;
     private final int altoPanel = 600;
@@ -82,6 +83,17 @@ public class NivelPanel extends JPanel {
                 g2d.setColor(new Color(160, 30, 45, 120));
                 g2d.fillRect(p.x, p.y, p.width, p.height);
 
+            }
+        }
+        
+        // Dibujar Monedas (Círculos dorados)
+        if (monedas != null) {
+            for (Rectangle m : monedas) {
+                g2d.setColor(new Color(255, 215, 0)); // Dorado
+                g2d.fillOval(m.x, m.y, m.width, m.height);
+
+                g2d.setColor(new Color(218, 165, 32)); // Borde dorado oscuro
+                g2d.drawOval(m.x, m.y, m.width, m.height);
             }
         }
         
@@ -150,7 +162,9 @@ public class NivelPanel extends JPanel {
         this.enemigos = enemigos;
     }
     
-    
+    public void setMonedas(ArrayList<Rectangle> monedas) {
+        this.monedas = monedas;
+    }
     
     private void dibujarHUD(Graphics2D g2d) {
         if(pianista == null) {

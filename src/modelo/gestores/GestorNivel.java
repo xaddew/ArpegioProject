@@ -15,6 +15,7 @@ public class GestorNivel {
         public ArrayList<Rectangle> bloquesDanio = new ArrayList<>();
         public ArrayList<Rectangle> bloquesMuerte = new ArrayList<>();
         public ArrayList<Point> spawnsEnemigos = new ArrayList<>();
+        public ArrayList<Rectangle> monedas = new ArrayList<>();
     }
     
     public static ContenidoNivel cargarNivel(String rutaArchivo) {
@@ -47,7 +48,7 @@ public class GestorNivel {
                     int posY = fila * tamanioBloque;
                     
                     
-                    if(tipo == 1) {         //plataforma sólida
+                    if(tipo == 1) { //plataforma sólida
                         nivel.plataformas.add(new Rectangle(posX, posY, tamanioBloque, tamanioBloque));
                     }
                     
@@ -61,6 +62,14 @@ public class GestorNivel {
                     
                     else if(tipo == 4) {    //enemigoSpawn
                         nivel.spawnsEnemigos.add(new Point(posX, posY));
+                    }
+                    
+                    else if (tipo == 5) {
+                        // registramos la moneda (haciéndola un poco más pequeña y centrada en la celda de 40x40)
+                        int tamMoneda = 16;
+                        int offsetX = (tamanioBloque - tamMoneda) / 2; // Centrado horizontal
+                        int offsetY = (tamanioBloque - tamMoneda) / 2; // Centrado vertical
+                        nivel.monedas.add(new Rectangle(posX + offsetX, posY + offsetY, tamMoneda, tamMoneda));
                     }
                 }
                 fila++;

@@ -357,6 +357,7 @@ public class JuegoControlador implements KeyListener, ActionListener {
             this.nivelPanel.setPlataformas(this.plataformas);
             this.nivelPanel.setBloquesDanio(this.bloquesDanio);
             this.nivelPanel.setBloquesMuerte(this.bloquesMuerte);
+            this.nivelPanel.setMonedas(datosNivel.monedas);
             
             this.proyectiles.clear();
             
