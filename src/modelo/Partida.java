@@ -113,4 +113,10 @@ public class Partida {
         this.cantidadVidas = 3;
         this.ataquemedidor = 0;
     }
+    
+    public void sumarPuntaje(int puntos) {
+        if (puntos > 0) {
+            this.PuntajeActual += puntos;
+        }
+}
 }

@@ -34,6 +34,7 @@ public class JuegoControlador implements KeyListener, ActionListener {
     private ArrayList<Rectangle> plataformas;
     private ArrayList<Rectangle> bloquesDanio;
     private ArrayList<Rectangle> bloquesMuerte;
+    private ArrayList<Rectangle> monedas;
     
     private Timer timer;
     
@@ -79,6 +80,7 @@ public class JuegoControlador implements KeyListener, ActionListener {
         this.nivelPanel.setBloquesDanio(this.bloquesDanio); 
         this.nivelPanel.setBloquesMuerte(this.bloquesMuerte);
         this.nivelPanel.setProyectiles(this.proyectiles);
+        this.monedas = datosIniciales.monedas;
         
         this.nivelPanel.addKeyListener(this);
         this.nivelPanel.setFocusable(true);
@@ -158,10 +160,12 @@ public class JuegoControlador implements KeyListener, ActionListener {
         this.plataformas = datos.plataformas;
         this.bloquesDanio = datos.bloquesDanio;
         this.bloquesMuerte = datos.bloquesMuerte;
+        this.monedas = datos.monedas;
         
         this.nivelPanel.setPlataformas(this.plataformas);
         this.nivelPanel.setBloquesDanio(this.bloquesDanio);
         this.nivelPanel.setBloquesMuerte(this.bloquesMuerte);
+        this.nivelPanel.setMonedas(this.monedas);
         
         //Eliminamos los proyectiles anteriores
         proyectiles.clear();
@@ -194,7 +198,10 @@ public class JuegoControlador implements KeyListener, ActionListener {
         comprobarColisionTrampas();
         comprobarColisionEnemigosJugador();
         comprobarColisionesProyectilesEnemigos();
+        comprobarRecolectarMonedas();
         comprobarCambiosSala(); //verificacion si es que cruzó algun borde
+
+        this.nivelPanel.setPuntaje(partida.getPuntajeActual());
         
         actualizarProyectiles();
         comprobarColisionesProyectilesEnemigos();
@@ -343,6 +350,26 @@ public class JuegoControlador implements KeyListener, ActionListener {
         }
     }
     
+    private void comprobarRecolectarMonedas() {
+        if (pianista == null || !pianista.estaVivo() || monedas == null) {
+            return;
+        }
+
+        Rectangle hitbox = pianista.getHitbox();
+
+        // Recorremos la lista de monedas desde la última hasta la primera
+        for (int i = monedas.size() - 1; i >= 0; i--) {
+            Rectangle m = monedas.get(i);
+
+            // Si el Pianista toca la moneda
+            if (hitbox.intersects(m)) {
+                partida.sumarPuntaje(100); // Suma 100 puntos al contador general
+                monedas.remove(i);        // Elimina la moneda de la lista (desaparece)
+                break;                    // Procesa una moneda por ciclo
+            }
+        }
+    }
+    
     private void intentarCambiarSala(int nuevaSala, int nuevaPosX, int nuevaPosY) {
         String rutaNueva = obtenerRutaSala(nuevaSala);
         ContenidoNivel datosNivel = GestorNivel.cargarNivel(rutaNueva);
@@ -353,11 +380,15 @@ public class JuegoControlador implements KeyListener, ActionListener {
             this.plataformas = datosNivel.plataformas;
             this.bloquesDanio = datosNivel.bloquesDanio;
             this.bloquesMuerte = datosNivel.bloquesMuerte;
+            this.monedas = datosNivel.monedas;
             
             this.nivelPanel.setPlataformas(this.plataformas);
             this.nivelPanel.setBloquesDanio(this.bloquesDanio);
             this.nivelPanel.setBloquesMuerte(this.bloquesMuerte);
-            this.nivelPanel.setMonedas(datosNivel.monedas);
+            this.nivelPanel.setMonedas(this.monedas);
+            
+            this.monedas = datosNivel.monedas;
+            this.nivelPanel.setMonedas(this.monedas);
             
             this.proyectiles.clear();
             

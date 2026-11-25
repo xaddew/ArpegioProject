@@ -26,6 +26,8 @@ public class NivelPanel extends JPanel {
     private final int altoPanel = 600;
     private final int sueloY = 520;
     
+    private int puntaje = 0;
+    
     
     public NivelPanel(Pianista pianista, ArrayList<Rectangle> plataformas, ArrayList<Proyectil> proyectiles) {
         this.pianista = pianista;
@@ -171,15 +173,15 @@ public class NivelPanel extends JPanel {
             return;
         }
         
-        g2d.setColor(new Color(0, 0, 0, 160));
-        g2d.fillRect(15, 550, 160, 40);
+        g2d.setColor(new Color(0, 0, 0, 180));
+        g2d.fillRect(15, 535, 340, 55);
         
         g2d.setColor(Color.WHITE);
-        g2d.drawString("Vidas",35, 575);
+        g2d.drawString("Vidas", 25, 555);
         
         for (int i = 0; i < pianista.getVidaMax(); i++) {
-            int blockX = 88 + (i * 26);
-            int blockY = 560;
+            int blockX = 75 + (i * 24);
+            int blockY = 542;
             
             if(i < pianista.getVida()) {
                 g2d.setColor(new Color(230, 50, 50));
@@ -191,9 +193,13 @@ public class NivelPanel extends JPanel {
                 g2d.setColor(new Color(50, 50, 50));
                 g2d.fillRect(blockX, blockY, 20, 20);
             }
+            //puntaje
+            g2d.setColor(Color.CYAN);
+            g2d.drawString("Puntos: " + puntaje, 160, 555);
             
-            g2d.setColor(Color.WHITE);
-            g2d.drawRect(blockX, blockY, 20, 20);
+            //modo instrumento
+            g2d.setColor(Color.YELLOW);
+            g2d.drawString("Modo [Q]: " + pianista.getNombreIntrumentoActual(), 25, 578);
                 
         }
     }
@@ -216,5 +222,11 @@ public class NivelPanel extends JPanel {
     
     public void setBloquesMuerte(ArrayList<Rectangle> bloquesMuerte) {
         this.bloquesMuerte = bloquesMuerte;
+    }
+    
+
+
+    public void setPuntaje(int puntaje) {
+        this.puntaje = puntaje;
     }
 }
