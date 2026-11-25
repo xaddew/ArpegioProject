@@ -46,9 +46,24 @@ public class Pianista extends IntegranteBanda {
         this.saltosRealizados = 0;
     }
     
-    public void cambiarInstrumento() {
-        this.modoInstrumento = (this.modoInstrumento + 1) % 3;
-    }
+    public void cambiarInstrumento(int numeroSala) {
+       int maxModoDisponible = 0; // Por defecto solo Piano (Sala 1 a 11)
+
+       if (numeroSala >= 23) {
+           maxModoDisponible = 2; // Piano, Saxofón y Batería (Sala 23 en adelante)
+       } else if (numeroSala >= 12) {
+           maxModoDisponible = 1; // Piano y Saxofón (Sala 12 a 22)
+       }
+
+       // Si no ha desbloqueado más armas, se queda en Piano
+       if (maxModoDisponible == 0) {
+           this.modoInstrumento = 0;
+           return;
+       }
+
+       // Alternar solo entre los instrumentos desbloqueados hasta el momento
+       this.modoInstrumento = (this.modoInstrumento + 1) % (maxModoDisponible + 1);
+   }
     
     public String getNombreIntrumentoActual() {
         return nombresInstrumento[modoInstrumento];

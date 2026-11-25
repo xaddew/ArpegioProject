@@ -494,8 +494,8 @@ public class JuegoControlador implements KeyListener, ActionListener {
             return;
         }
         
-        if(codigo == KeyEvent.VK_Q) {
-            pianista.cambiarInstrumento();
+        if (codigo == KeyEvent.VK_Q) {
+            pianista.cambiarInstrumento(numeroSala); // <--- Se le pasa el número de sala actual
         }
         
         if(codigo == KeyEvent.VK_LEFT || codigo == KeyEvent.VK_A) {     //botones de izquierda

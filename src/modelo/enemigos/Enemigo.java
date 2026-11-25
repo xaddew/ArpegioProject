@@ -40,11 +40,12 @@ public abstract class Enemigo {
     public void mover(ArrayList<Rectangle> plataformas, ArrayList<Rectangle> bloquesDanio) {
         int avance = movimientoDerecha ? velocidad : -velocidad;
         posX += avance;
-        
+
         Rectangle hitbox = getHitBox();
         boolean choco = false;
-        
-        //colision lateral con plataformas
+
+        // 1. Colisión lateral ÚNICAMENTE con Plataformas sólidas (Paredes)
+        // (Se eliminó la colisión con bloquesDanio para que puedan atravesarlos)
         if (plataformas != null) {
             for (Rectangle p : plataformas) {
                 if (hitbox.intersects(p)) {
@@ -53,23 +54,46 @@ public abstract class Enemigo {
                 }
             }
         }
-        
-        //colision lateral con bloques de daño
-        if (!choco && bloquesDanio != null) {
-            for (Rectangle b : bloquesDanio) {
-                if (hitbox.intersects(b)) {
-                    choco = true;
-                    break;
-                }
-            }
-        }
-        
-        //comprobar límites de patrulla horizontales
+
+        // 2. Comprobar límites de patrulla horizontales de la pantalla/sala
         if (posX + ancho >= limiteDerecho || posX <= limiteIzquierdo) {
             choco = true;
         }
-        
-        //si chocó contra algo o llegó al limite, deshace el paso y cambia la dirección
+
+        // 3. Sensor de suelo (Soporta tanto Plataformas como Bloques de Daño como superficie caminable)
+        if (!choco) {
+            int sensorX = movimientoDerecha ? (posX + ancho - 5) : posX;
+            Rectangle sensorSuelo = new Rectangle(sensorX, posY + alto - 2, 5, 5);
+
+            boolean haySuelo = false;
+
+            // Comprobar si hay plataforma debajo
+            if (plataformas != null) {
+                for (Rectangle p : plataformas) {
+                    if (sensorSuelo.intersects(p)) {
+                        haySuelo = true;
+                        break;
+                    }
+                }
+            }
+
+            // Si no hay plataforma, comprobar si hay bloque de daño debajo (suelo atravesable)
+            if (!haySuelo && bloquesDanio != null) {
+                for (Rectangle b : bloquesDanio) {
+                    if (sensorSuelo.intersects(b)) {
+                        haySuelo = true;
+                        break;
+                    }
+                }
+            }
+
+            // Si el pie está en el aire (precipicio), se gira
+            if (!haySuelo) {
+                choco = true;
+            }
+        }
+
+        // Si chocó contra una pared o llegó a un precipicio sin suelo, cambia de sentido
         if (choco) {
             posX -= avance;
             movimientoDerecha = !movimientoDerecha;
