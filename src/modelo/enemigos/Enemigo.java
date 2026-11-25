@@ -1,5 +1,8 @@
 package modelo.enemigos;
+
 import java.awt.Rectangle;
+import java.util.ArrayList;
+
 public abstract class Enemigo {
  
     private int vida;
@@ -31,49 +34,54 @@ public abstract class Enemigo {
         
         this.vidaMax = vidaMax;
         this.vida = vidaMax;
-        
-        
-         this.movimientoDerecha = movimientoDerecha;
+        this.movimientoDerecha = movimientoDerecha;
     }
-    public void mover(){
+    
+    public void mover(ArrayList<Rectangle> plataformas, ArrayList<Rectangle> bloquesDanio) {
+        int avance = movimientoDerecha ? velocidad : -velocidad;
+        posX += avance;
         
-        //Primero comprobamos la direccion
-        if (movimientoDerecha){
-            //Si es true el enemigo se mueve a la derecha
-            posX += velocidad;
-            //Se comprueba si alcanzo el limite derecho
-            if (posX + ancho >= limiteDerecho){
-                movimientoDerecha = false;
-                }
-            
-            }else{
-                posX -= velocidad;
-                
-                if (posX <= limiteIzquierdo){
-                    
-                    movimientoDerecha = true;
+        Rectangle hitbox = getHitBox();
+        boolean choco = false;
+        
+        //colision lateral con plataformas
+        if (plataformas != null) {
+            for (Rectangle p : plataformas) {
+                if (hitbox.intersects(p)) {
+                    choco = true;
+                    break;
                 }
             }
-            
-        }
-    
-    public void recibirDanio(int cantidad){
-        if (cantidad <= 0 || vida <= 0){
-            return ;
-            
-        }
-    
-        vida -= cantidad;
-        
-        if (vida < 0){
-            vida = 0;
         }
         
+        //colision lateral con bloques de daño
+        if (!choco && bloquesDanio != null) {
+            for (Rectangle b : bloquesDanio) {
+                if (hitbox.intersects(b)) {
+                    choco = true;
+                    break;
+                }
+            }
+        }
+        
+        //comprobar límites de patrulla horizontales
+        if (posX + ancho >= limiteDerecho || posX <= limiteIzquierdo) {
+            choco = true;
+        }
+        
+        //si chocó contra algo o llegó al limite, deshace el paso y cambia la dirección
+        if (choco) {
+            posX -= avance;
+            movimientoDerecha = !movimientoDerecha;
+        }
     }
     
-        
+    public void recibirDanio(int cantidad) {
+        if (cantidad <= 0 || vida <= 0) return;
+        vida -= cantidad;
+        if (vida < 0) vida = 0;
+    }
        
-    //AGREGAMOS LOS GETTERS
     public int getPosX() {
         return posX;
     }

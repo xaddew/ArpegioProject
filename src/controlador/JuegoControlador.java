@@ -1,6 +1,7 @@
 
 package controlador;
 
+import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.event.ActionEvent; 
 import java.awt.event.ActionListener; 
@@ -65,7 +66,7 @@ public class JuegoControlador implements KeyListener, ActionListener {
         
         this.proyectiles = new ArrayList<>();
         this.enemigos = new ArrayList<>();
-        this.enemigos.add(new EnemigoMenor(300, 480));
+        generarEnemigosDesdeNivel(datosIniciales.spawnsEnemigos);
         this.nivelPanel.setEnemigos(this.enemigos);
         this.disparoPresionado = false;
         
@@ -140,13 +141,15 @@ public class JuegoControlador implements KeyListener, ActionListener {
         
         timer.stop();
         
+        //restaura la vida del pianista 
         if(pianista != null) {
             pianista.reiniciar();
             pianista.setVida(pianista.getVidaMax());
         }
         
+        //restaura stats
         if(partida != null) {
-            pianista.reiniciar();
+            partida.reiniciar();
         }
         
         numeroSala = 1; //Volvemos a la primera sala
@@ -162,6 +165,7 @@ public class JuegoControlador implements KeyListener, ActionListener {
         
         //Eliminamos los proyectiles anteriores
         proyectiles.clear();
+        generarEnemigosDesdeNivel(datos.spawnsEnemigos);
         
         //Se reestablecen la teclas
         teclaDerecha = false;
@@ -186,22 +190,29 @@ public class JuegoControlador implements KeyListener, ActionListener {
         pianista.aplicarGravedad(nivelPanel.getSueloY(), plataformas);
         actualizarProyectiles();
         actualizarEnemigos();
+        
         comprobarColisionTrampas();
+        comprobarColisionEnemigosJugador();
+        comprobarColisionesProyectilesEnemigos();
         comprobarCambiosSala(); //verificacion si es que cruzó algun borde
+        
         actualizarProyectiles();
         comprobarColisionesProyectilesEnemigos();
         actualizarEnemigos();
         
         nivelPanel.repaint();
     }
+    
     private void actualizarEnemigos() {
+        if (enemigos == null) {
+            return;
+        }
 
         for (Enemigo enemigo : enemigos) {
-
             if (enemigo.estaVivo()) {
-                enemigo.mover();
+                // Se le pasan las plataformas y bloques de daño para que reaccione a ellos
+                enemigo.mover(plataformas, bloquesDanio);
             }
-
         }
     }
     
@@ -225,15 +236,13 @@ public class JuegoControlador implements KeyListener, ActionListener {
                 }
             }
         }
-        
+        //bloques tipo 3 (muerte)
         if(bloquesMuerte != null) {
             for(Rectangle b : bloquesMuerte) {
-                if(hitbox.intersects(b)) {
-                    pianista.setVida(0);
-                    mostrarMensaje("Has muerto!");
-                    pianista.recibirDanio((pianista.getVidaMax()));
-                    intentarCambiarSala(1, 10, 400);
-                    break;
+            if (hitbox.intersects(b)) {
+                mostrarMensaje("¡Has caído en una trampa mortal!");
+                reiniciarJuego();
+                break;
                 }
             }
         }
@@ -293,9 +302,49 @@ public class JuegoControlador implements KeyListener, ActionListener {
         }
     }
     
+    private void generarEnemigosDesdeNivel(ArrayList<Point> spawns) {
+        if (this.enemigos == null) {
+            this.enemigos = new ArrayList<>();
+        } else {
+            this.enemigos.clear();
+        }
+
+        if (spawns != null) {
+            for (Point p : spawns) {
+                // Se crea un EnemigoMenor en cada coordenada '4' encontrada en el CSV
+                this.enemigos.add(new EnemigoMenor(p.x, p.y));
+            }
+        }
+
+        this.nivelPanel.setEnemigos(this.enemigos);
+    }
+    
+    private void comprobarColisionEnemigosJugador() {
+        if (pianista == null || !pianista.estaVivo() || enemigos == null) {
+            return;
+        }
+
+        Rectangle hitbox = pianista.getHitbox();
+
+        for (Enemigo e : enemigos) {
+            if (e.estaVivo() && hitbox.intersects(e.getHitBox())) {
+                if (!pianista.esInvulnerable()) {
+                    pianista.recibirDanio(1);
+                    pianista.setVelocidadY(-7); // impulso hacia arriba al recibir golpe
+
+                    if (!pianista.estaVivo()) {
+                        mostrarMensaje("¡Has sido derrotado por un enemigo!");
+                        reiniciarJuego();
+                        return;
+                    }
+                }
+                break;
+            }
+        }
+    }
+    
     private void intentarCambiarSala(int nuevaSala, int nuevaPosX, int nuevaPosY) {
         String rutaNueva = obtenerRutaSala(nuevaSala);
-        //String rutaNueva = rutaBase + "sala" + nuevaSala + ".csv";
         ContenidoNivel datosNivel = GestorNivel.cargarNivel(rutaNueva);
         
         if (!datosNivel.plataformas.isEmpty() || !datosNivel.bloquesDanio.isEmpty() || !datosNivel.bloquesMuerte.isEmpty()) {
@@ -313,6 +362,8 @@ public class JuegoControlador implements KeyListener, ActionListener {
             
             this.pianista.setPosX(nuevaPosX);
             this.pianista.setPosY(nuevaPosY);
+            
+            generarEnemigosDesdeNivel(datosNivel.spawnsEnemigos);
             System.out.println("Transicion exitosa a: " + rutaNueva);
         }
         else {

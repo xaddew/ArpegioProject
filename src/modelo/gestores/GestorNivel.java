@@ -1,5 +1,6 @@
 package modelo.gestores;
 
+import java.awt.Point;
 import java.awt.Rectangle;
 import java.io.BufferedReader;
 import java.io.File;
@@ -13,6 +14,7 @@ public class GestorNivel {
         public ArrayList<Rectangle> plataformas = new ArrayList<>();
         public ArrayList<Rectangle> bloquesDanio = new ArrayList<>();
         public ArrayList<Rectangle> bloquesMuerte = new ArrayList<>();
+        public ArrayList<Point> spawnsEnemigos = new ArrayList<>();
     }
     
     public static ContenidoNivel cargarNivel(String rutaArchivo) {
@@ -44,17 +46,21 @@ public class GestorNivel {
                     int posX = columnas * tamanioBloque;
                     int posY = fila * tamanioBloque;
                     
-                    //plataforma sólida
-                    if(tipo == 1) {
+                    
+                    if(tipo == 1) {         //plataforma sólida
                         nivel.plataformas.add(new Rectangle(posX, posY, tamanioBloque, tamanioBloque));
                     }
                     
-                    else if(tipo == 2) {
+                    else if(tipo == 2) {    //danio
                         nivel.bloquesDanio.add(new Rectangle(posX, posY, tamanioBloque, tamanioBloque));
                     }
                     
-                    else if(tipo == 3) {
+                    else if(tipo == 3) {    //muerte
                         nivel.bloquesMuerte.add(new Rectangle(posX, posY, tamanioBloque, tamanioBloque));
+                    }
+                    
+                    else if(tipo == 4) {    //enemigoSpawn
+                        nivel.spawnsEnemigos.add(new Point(posX, posY));
                     }
                 }
                 fila++;
