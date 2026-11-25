@@ -50,6 +50,9 @@ public class JuegoControlador implements KeyListener, ActionListener {
     private boolean teclaDerecha;        //intercambio de velocidad al anternar entre izq y der
     private boolean disparoPresionado;
     
+    private int contadorTicks = 0;
+    private int tiempoSegundos = 0;
+    
     //coords de la matriz de salas
     private int numeroSala = 1;
     private final int maxSalas = 5;     //LIMITE DE SALAS PARA TERMINAR EL JUEGO
@@ -206,6 +209,13 @@ public class JuegoControlador implements KeyListener, ActionListener {
         actualizarProyectiles();
         comprobarColisionesProyectilesEnemigos();
         actualizarEnemigos();
+        
+        contadorTicks++;
+        if (contadorTicks >= 62) {
+            tiempoSegundos++;
+            contadorTicks = 0;
+        }
+        this.nivelPanel.setTiempoSegundos(tiempoSegundos);
         
         nivelPanel.repaint();
     }

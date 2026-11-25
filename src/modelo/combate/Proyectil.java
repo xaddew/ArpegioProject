@@ -35,14 +35,14 @@ public class Proyectil {
                 this.ancho = 7;
                 this.alto = 7;
                 this.velocidad = 55;
-                this.danio = 1;
-                this.alcanceMax = 300;
+                this.danio = 3;
+                this.alcanceMax = 200;
                 this.color = Color.CYAN;
                 break;
             case 2: //bateria (rompe escudos)
                 this.ancho = 27;
                 this.alto = 27;
-                this.velocidad = 5;
+                this.velocidad = 3;
                 this.danio = 4;
                 this.alcanceMax = 550;
                 this.color = Color.MAGENTA;
@@ -50,10 +50,10 @@ public class Proyectil {
             case 0: //piano (default)
                 this.ancho = 12;
                 this.alto = 12;
-                this.velocidad = 11;
+                this.velocidad = 12;
                 this.danio = 2;
                 this.alcanceMax = 500;
-                this.color = Color.BLUE;
+                this.color = Color.YELLOW;
                 break;
         }
     }

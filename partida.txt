@@ -1,2 +1,2 @@
-PARTIDA;as;0;3;0.0;520
-INTEGRANTE;Pianista;10;443;30;37;0;3;0;0;true;true
+PARTIDA;a;0;3;0.0;520
+INTEGRANTE;Pianista;140;443;30;37;3;3;0;0;true;true

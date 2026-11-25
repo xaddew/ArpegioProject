@@ -172,36 +172,152 @@ public class NivelPanel extends JPanel {
         if(pianista == null) {
             return;
         }
+            
+        //dibujos de hud
+        dibujarPuntaje(g2d); // Esquina Superior Izquierda (Puntos)
+        dibujarTiempo(g2d);  // Esquina Superior Derecha (Cronómetro)
+        dibujarVidas(g2d);   // Esquina Inferior Izquierda (Vidas)
+        dibujarArma(g2d);    // Abajo Derecha (Modo de Instrumento [Q])
+
+    }
+    
+    private void dibujarPuntaje(Graphics2D g2d) {
+        int x = 540;
+        int y = 15;
+        int ancho = 150;
+        int alto = 42;
+
+        //Fondo contenedor oscuro semitransparente con esquinas redondeadas
+        g2d.setColor(new Color(15, 15, 30, 200));
+        g2d.fillRoundRect(x, y, ancho, alto, 15, 15);
         
-        g2d.setColor(new Color(0, 0, 0, 180));
-        g2d.fillRect(15, 535, 340, 55);
-        
+        //Texto de la Puntuación en letras blancas brillantes
         g2d.setColor(Color.WHITE);
-        g2d.drawString("Vidas", 25, 555);
-        
-        for (int i = 0; i < pianista.getVidaMax(); i++) {
-            int blockX = 75 + (i * 24);
-            int blockY = 542;
-            
-            if(i < pianista.getVida()) {
+        g2d.setFont(new java.awt.Font("SansSerif", java.awt.Font.BOLD, 16));
+
+        //Formateo elegante de números (ej: 000100)
+        String textoPuntos = String.format("%06d", puntaje);
+        g2d.drawString(textoPuntos, x + 82, y + 27);
+
+        //Etiqueta pequeña decorativa "PTS"
+        g2d.setFont(new java.awt.Font("SansSerif", java.awt.Font.BOLD, 10));
+        g2d.setColor(new Color(200, 200, 200));
+        g2d.drawString("PUNTAJE:", x + 15, y + 26);
+    }
+    
+    private void dibujarTiempo(Graphics2D g2d) {
+        int ancho = 80;
+        int alto = 42;
+        int x = 700; // Alineado a la derecha
+        int y = 15;
+
+        // Fondo oscuro
+        g2d.setColor(new Color(15, 15, 30, 200));
+        g2d.fillRoundRect(x, y, ancho, alto, 15, 15);
+
+
+        // Texto de Tiempo (MM:SS) en fuente Console / Monospaced
+        int minutos = tiempoSegundos / 60;
+        int segundos = tiempoSegundos % 60;
+        String tiempoFormateado = String.format("%02d:%02d", minutos, segundos);
+
+        g2d.setColor(Color.WHITE);
+        g2d.setFont(new java.awt.Font("SansSerif", java.awt.Font.BOLD, 16));
+        g2d.drawString(tiempoFormateado, x+21, y + 26);
+    }
+    
+    private void dibujarVidas(Graphics2D g2d) {
+        int ancho = 175;
+        int alto = 42;
+        int x = 15;
+        int y = 15; // Alineado abajo a la izquierda (y = 543 en panel de 600px)
+
+        // 1. Contenedor oscuro translúcido
+        g2d.setColor(new Color(15, 15, 30, 200));
+        g2d.fillRoundRect(x, y, ancho, alto, 12, 12);
+
+        // 2. Etiqueta "HP" en fuente Console / Monospaced
+        g2d.setColor(Color.WHITE);
+        g2d.setFont(new java.awt.Font("SansSerif", java.awt.Font.BOLD, 15));
+        g2d.drawString("HP:", x + 15, y + 26);
+
+        // 4. Bloques rojos rectangulares tradicionales
+        int maxVidas = pianista.getVidaMax();
+        int vidaActual = pianista.getVida();
+
+        for (int i = 0; i < maxVidas; i++) {
+            int blockX = x + 46 + (i * 42);
+            int blockY = y + 12;
+            int blockW = 34;
+            int blockH = 18;
+
+            if (i < vidaActual) {
+                // Bloque Rojo Lleno (con brillo superior)
                 g2d.setColor(new Color(230, 50, 50));
-                g2d.fillRect(blockX, blockY, 20, 20);
-                g2d.setColor(new Color(255, 120, 120));
-                g2d.fillRect(blockX, blockY, 20, 3);
+                g2d.fillRect(blockX, blockY, blockW, blockH);
+
+                g2d.setColor(new Color(255, 130, 130));
+                g2d.fillRect(blockX, blockY, blockW, 3);
+            } else {
+                // Bloque Gris (Vida perdida)
+                g2d.setColor(new Color(50, 50, 60));
+                g2d.fillRect(blockX, blockY, blockW, blockH);
             }
-            else {
-                g2d.setColor(new Color(50, 50, 50));
-                g2d.fillRect(blockX, blockY, 20, 20);
-            }
-            //puntaje
-            g2d.setColor(Color.CYAN);
-            g2d.drawString("Puntos: " + puntaje, 160, 555);
-            
-            //modo instrumento
-            g2d.setColor(Color.YELLOW);
-            g2d.drawString("Modo [Q]: " + pianista.getNombreIntrumentoActual(), 25, 578);
-                
+
         }
+    }
+    
+    private void dibujarArma(Graphics2D g2d) {
+        int ancho = 195;
+        int alto = 42;
+        int x = 15; // Alineado abajo a la derecha
+        int y = getHeight() - alto - 15;
+
+        // 1. Contenedor oscuro translúcido
+        g2d.setColor(new Color(15, 15, 30, 200));
+        g2d.fillRoundRect(x, y, ancho, alto, 12, 12);
+
+    // 2. Determinar el color del arma según el instrumento equipado
+    String armaActual = pianista.getNombreIntrumentoActual();
+    Color colorArma = Color.YELLOW; // Piano (Amarillo)
+    if (armaActual.equalsIgnoreCase("Saxofon")) {
+        colorArma = Color.CYAN; // Saxofón (Cyan)
+    } else if (armaActual.equalsIgnoreCase("Bateria")) {
+        colorArma = Color.MAGENTA; // Batería (Magenta)
+    }
+
+    // 3. Bloque de la tecla [Q] relleno con el color del arma activa
+    g2d.setColor(colorArma);
+    g2d.fillRoundRect(x + 10, y + 10, 32, 22, 6, 6);
+
+    // Texto "[Q]" en color negro para que resalte claramente sobre el color brillante
+    g2d.setColor(Color.BLACK);
+    g2d.setFont(new java.awt.Font("Monospaced", java.awt.Font.BOLD, 13));
+    g2d.drawString("[Q]", x + 14, y + 25);
+
+    // 4. Nombre del Instrumento equipado en texto blanco
+    g2d.setColor(Color.WHITE);
+    g2d.setFont(new java.awt.Font("SansSerif", java.awt.Font.BOLD, 14));
+    g2d.drawString(armaActual, x + 50, y + 26);
+
+    }
+    
+    // Método auxiliar para construir la forma geométrica de un corazón pixel/retro
+    private void dibujarCorazonVectorial(Graphics2D g2d, int x, int y) {
+        // Esferas superiores del corazón
+        g2d.fillOval(x, y, 9, 9);
+        g2d.fillOval(x + 7, y, 9, 9);
+
+        // Triángulo inferior invertido
+        int[] xPoints = {x, x + 16, x + 8};
+        int[] yPoints = {y + 5, y + 5, y + 17};
+        g2d.fillPolygon(xPoints, yPoints, 3);
+    }
+    
+    private int tiempoSegundos = 0;
+
+    public void setTiempoSegundos(int tiempoSegundos) {
+        this.tiempoSegundos = tiempoSegundos;
     }
     
     public int getSueloY() {
