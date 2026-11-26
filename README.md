@@ -36,7 +36,7 @@ Arpegio/
 │   │   ├── jugadores/     # IntegranteBanda.java, Pianista.java
 │   │   └── Partida.java
 │   ├── persistencia/      # GestionArchivo.java, GestionRanking.java, RegistroRanking.java
-│   └── vista/             # VentanaPrincipal.java, VentanaJuego.java, NivelPanel.java, MenuPausa.java, VentanaRaking.java
+│   └── vista/             # VentanaPrincipal.java, VentanaJuego.java, NivelPanel.java, MenuPausa.java, VentanaRanking.java
 ├── assets/
 │   ├── niveles/           # CSV files for the 24 rooms (sala1.csv - sala24.csv)
 │   └── ranking.csv        # History of highest scores
