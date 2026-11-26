@@ -11,8 +11,8 @@ Each rescued member contributes their own weapon and attack pattern, allowing pl
 
 | Action | Primary Keys | Alternative Keys |
 | :--- | :---: | :---: |
-| **Move Left** | `←` (Left Arrow) | `A` |
-| **Move Right** | `→` (Right Arrow) | `D` |
+| **Move Left** | `←` | `A` |
+| **Move Right** | `→` | `D` |
 | **Jump / Double Jump** | `Z` | `J` |
 | **Fire Projectile** | `X` | `K` |
 | **Switch Tool** | `Q` | — |
