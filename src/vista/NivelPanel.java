@@ -26,10 +26,15 @@ public class NivelPanel extends JPanel {
     private ArrayList<PlataformaMovil> plataformasMoviles = new ArrayList<>();
     private ArrayList<Palanca> palancas = new ArrayList<>();
     private ArrayList<Rectangle> puertas = new ArrayList<>();
+    private ArrayList<Rectangle> companeros = new ArrayList<>();
+    private ArrayList<Rectangle> bloquesDesbloqueo = new ArrayList<>();
+
+
     
     private final int anchoPanel = 800;
     private final int altoPanel = 600;
     private final int sueloY = 520;
+    private int numeroSala = 1;
     
     private int puntaje = 0;
     private String mensajeFlotante = null;
@@ -254,6 +259,20 @@ public class NivelPanel extends JPanel {
                 }
             }
         }
+        // Dibujar Compañeros (ID 10)
+        if (bloquesDesbloqueo != null) {
+            for (Rectangle b : bloquesDesbloqueo) {
+                // Base metálica/dorada
+                g2d.setColor(new Color(240, 190, 60));
+                g2d.fillRect(b.x + 5, b.y + 25, 30, 15);
+
+                // Orbe cyan brillante central
+                g2d.setColor(Color.CYAN);
+                g2d.fillOval(b.x + 10, b.y + 5, 20, 20);
+                g2d.setColor(Color.WHITE);
+                g2d.drawOval(b.x + 10, b.y + 5, 20, 20);
+            }
+        }
     }
 
     public void setEnemigos(ArrayList<Enemigo> enemigos) {
@@ -464,4 +483,10 @@ public class NivelPanel extends JPanel {
     public void setPuertas(ArrayList<Rectangle> puertas) {
         this.puertas = puertas;
     }
+    public void setNumeroSala(int numeroSala) {
+        this.numeroSala = numeroSala;
+    }
+    public void setBloquesDesbloqueo(ArrayList<Rectangle> bloquesDesbloqueo) {
+    this.bloquesDesbloqueo = bloquesDesbloqueo;
+}
 }

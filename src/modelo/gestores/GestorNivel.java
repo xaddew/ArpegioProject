@@ -20,7 +20,8 @@ public class GestorNivel {
         public ArrayList<Rectangle> monedas = new ArrayList<>();
         public ArrayList<PlataformaMovil> plataformasMoviles = new ArrayList<>();
         public ArrayList<Palanca> palancas = new ArrayList<>();
-        public ArrayList<Rectangle> puertas = new ArrayList<>(); 
+        public ArrayList<Rectangle> puertas = new ArrayList<>();
+        public ArrayList<Rectangle> bloquesDesbloqueo = new ArrayList<>();
     }
     
     public static ContenidoNivel cargarNivel(String rutaArchivo) {
@@ -89,6 +90,11 @@ public class GestorNivel {
                     else if (tipo == 9) {
                         // Puerta o barrera sólida de 40x40
                         nivel.puertas.add(new Rectangle(posX, posY, tamanioBloque, tamanioBloque));
+                    }
+                    
+                    else if (tipo == 10) {
+                        // Bloque Switch/Reliquia de Desbloqueo (40x40)
+                        nivel.bloquesDesbloqueo.add(new Rectangle(posX, posY, tamanioBloque, tamanioBloque));
                     }
                 }
                 fila++;

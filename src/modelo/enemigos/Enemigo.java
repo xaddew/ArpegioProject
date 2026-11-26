@@ -11,19 +11,17 @@ public abstract class Enemigo {
     private int posX;
     private int posY;
     
-    
     private int ancho;
     private int alto;
     
     private int velocidad;
     private boolean movimientoDerecha;
     
-    
     private int limiteIzquierdo;
     private int limiteDerecho;
 
     public Enemigo(int posX, int posY, int ancho, int alto, int velocidad, 
-            boolean movimientoDerecha, int limiteIzquierdo, int limiteDerecho,int vidaMax) {
+            boolean movimientoDerecha, int limiteIzquierdo, int limiteDerecho, int vidaMax) {
         this.posX = posX;
         this.posY = posY;
         this.ancho = ancho;
@@ -44,8 +42,7 @@ public abstract class Enemigo {
         Rectangle hitbox = getHitBox();
         boolean choco = false;
 
-        // 1. Colisión lateral ÚNICAMENTE con Plataformas sólidas (Paredes)
-        // (Se eliminó la colisión con bloquesDanio para que puedan atravesarlos)
+        // 1. Colisión lateral con plataformas sólidas (paredes)
         if (plataformas != null) {
             for (Rectangle p : plataformas) {
                 if (hitbox.intersects(p)) {
@@ -55,19 +52,18 @@ public abstract class Enemigo {
             }
         }
 
-        // 2. Comprobar límites de patrulla horizontales de la pantalla/sala
+        // 2. Comprobar límites de patrulla horizontales de la sala
         if (posX + ancho >= limiteDerecho || posX <= limiteIzquierdo) {
             choco = true;
         }
 
-        // 3. Sensor de suelo (Soporta tanto Plataformas como Bloques de Daño como superficie caminable)
+        // 3. Sensor de suelo (Comprueba si hay plataforma o bloque de daño debajo)
         if (!choco) {
             int sensorX = movimientoDerecha ? (posX + ancho - 5) : posX;
             Rectangle sensorSuelo = new Rectangle(sensorX, posY + alto - 2, 5, 5);
 
             boolean haySuelo = false;
 
-            // Comprobar si hay plataforma debajo
             if (plataformas != null) {
                 for (Rectangle p : plataformas) {
                     if (sensorSuelo.intersects(p)) {
@@ -77,7 +73,6 @@ public abstract class Enemigo {
                 }
             }
 
-            // Si no hay plataforma, comprobar si hay bloque de daño debajo (suelo atravesable)
             if (!haySuelo && bloquesDanio != null) {
                 for (Rectangle b : bloquesDanio) {
                     if (sensorSuelo.intersects(b)) {
@@ -87,13 +82,13 @@ public abstract class Enemigo {
                 }
             }
 
-            // Si el pie está en el aire (precipicio), se gira
+            // Si el pie está en el aire (precipicio), gira
             if (!haySuelo) {
                 choco = true;
             }
         }
 
-        // Si chocó contra una pared o llegó a un precipicio sin suelo, cambia de sentido
+        // Retrocede el paso y cambia de sentido al encontrar obstáculo/precipicio
         if (choco) {
             posX -= avance;
             movimientoDerecha = !movimientoDerecha;
@@ -106,52 +101,38 @@ public abstract class Enemigo {
         if (vida < 0) vida = 0;
     }
        
-    public int getPosX() {
-        return posX;
+    public int getPosX() { 
+        return posX; 
     }
-
-    public int getPosY() {
-        return posY;
+    public int getPosY() { 
+        return posY; 
     }
-
-    public int getAncho() {
-        return ancho;
+    public int getAncho() { 
+        return ancho; }
+    public int getAlto() { return alto; 
     }
-
-    public int getAlto() {
-        return alto;
+    public int getVelocidad() { 
+        return velocidad; 
     }
-
-    public int getVelocidad() {
-        return velocidad;
+    public boolean isMovimientoDerecha() { 
+        return movimientoDerecha; 
     }
-
-    public boolean isMovimientoDerecha() {
-        return movimientoDerecha;
+    public int getLimiteIzquierdo() { 
+        return limiteIzquierdo; 
     }
-
-    public int getLimiteIzquierdo() {
-        return limiteIzquierdo;
+    public int getLimiteDerecho() { 
+        return limiteDerecho; 
     }
-
-    public int getLimiteDerecho() {
-        return limiteDerecho;
+    public boolean estaVivo() { 
+        return vida > 0; 
     }
-    public boolean estaVivo(){
-        return vida > 0;
+    public int getVida() { 
+        return vida; 
     }
-    public int getVida(){
-        return vida;
+    public int getVidaMax() { 
+        return vidaMax; 
     }
-    public int getVidaMax(){
-        return vidaMax;
-        
+    public Rectangle getHitBox() { 
+        return new Rectangle(posX, posY, ancho, alto); 
     }
-    public Rectangle getHitBox(){
-        return new Rectangle(posX,posY,ancho,alto);
-        
-    }
-    
-    
-    
 }

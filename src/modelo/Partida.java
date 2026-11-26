@@ -118,5 +118,5 @@ public class Partida {
         if (puntos > 0) {
             this.PuntajeActual += puntos;
         }
-}
+    }
 }
