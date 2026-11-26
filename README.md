@@ -1,4 +1,8 @@
-ARPEGIO - GUÍA DE CONTROLES
+# ArpegioProject
+Arpegio es un videojuego 2D de plataformas, acción y disparo táctico desarrollado en Java SE utilizando la biblioteca gráfica Swing. El sistema constituye el Proyecto Final de la asignatura Paradigmas de la Programación, diseñado para demostrar el desarrollo de software orientado a objetos modular y estructurado.
+
+
+GUÍA DE CONTROLES
 
 MOVIMIENTO Y ACCIONES BÁSICAS
   • Mover a la Izquierda : Flecha Izquierda  o  [A]
