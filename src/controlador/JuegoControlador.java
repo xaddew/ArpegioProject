@@ -401,22 +401,44 @@ public class JuegoControlador implements KeyListener, ActionListener {
     }
     
     private void comprobarColisionEnemigosJugador() {
-        if (pianista == null || !pianista.estaVivo() || enemigos == null) return;
+        if (pianista == null || !pianista.estaVivo()) return;
         Rectangle hitbox = pianista.getHitbox();
 
-        for (Enemigo e : enemigos) {
-            if (e.estaVivo() && hitbox.intersects(e.getHitBox())) {
-                if (!pianista.esInvulnerable()) {
-                    pianista.recibirDanio(1);
-                    pianista.setVelocidadY(-7);
+        //colision con enemigos normales
+        if (enemigos != null) {
+            for (Enemigo e : enemigos) {
+                if (e.estaVivo() && hitbox.intersects(e.getHitBox())) {
+                    if (!pianista.esInvulnerable()) {
+                        pianista.recibirDanio(1);
+                        pianista.setVelocidadY(-7);
 
-                    if (!pianista.estaVivo()) {
-                        mostrarMensaje("¡Has sido derrotado por un enemigo!");
-                        reiniciarJuego();
-                        return;
+                        if (!pianista.estaVivo()) {
+                            mostrarMensaje("¡Has sido derrotado por un enemigo!");
+                            reiniciarJuego();
+                            return;
+                        }
                     }
+                    break;
                 }
-                break;
+            }
+        }
+
+        //colision cuerpo a cuerpo con el jefe final (EnteSuperior)
+        if (jefes != null) {
+            for (EnteSuperior j : jefes) {
+                if (j.estaVivo() && hitbox.intersects(j.getHitBox())) {
+                    if (!pianista.esInvulnerable()) {
+                        pianista.recibirDanio(1);
+                        pianista.setVelocidadY(-7);
+
+                        if (!pianista.estaVivo()) {
+                            mostrarMensaje("¡Has sido derrotado por el EnteSuperior!");
+                            reiniciarJuego();
+                            return;
+                        }
+                    }
+                    break;
+                }
             }
         }
     }
@@ -603,32 +625,36 @@ public class JuegoControlador implements KeyListener, ActionListener {
 
         for (EnteSuperior j : jefes) {
             if (j.estaVivo()) {
-                // Mueve al Jefe como un enemigo normal
                 j.mover(todasLasPlataformas, bloquesDanio);
 
-                // Genera DOS disparos a la vez (uno superior y uno inferior)
                 if (j.puedoDisparar()) {
                     int posXDisparo = j.isMovimientoDerecha() ? (j.getPosX() + j.getAncho()) : (j.getPosX() - 15);
 
-                    // Disparo 1 (Línea Superior)
                     proyectilesEnemigos.add(new ProyectilEnemigo(posXDisparo, j.getPosY() + 20, j.isMovimientoDerecha()));
-                    // Disparo 2 (Línea Inferior)
                     proyectilesEnemigos.add(new ProyectilEnemigo(posXDisparo, j.getPosY() + 50, j.isMovimientoDerecha()));
                 }
             }
         }
+
         for (int i = proyectilesEnemigos.size() - 1; i >= 0; i--) {
             ProyectilEnemigo pe = proyectilesEnemigos.get(i);
             if (pe.isActivo()) {
                 pe.mover();
 
-                // Daño al Pianista
+                // colision del proyectil del jefe con el pianista
                 if (pianista != null && pianista.estaVivo() && pe.getHitbox().intersects(pianista.getHitbox())) {
                     if (!pianista.esInvulnerable()) {
                         pianista.recibirDanio(1);
                         pianista.setVelocidadY(-5);
+
+                        // validacion de muerte por disparo del jefe
+                        if (!pianista.estaVivo()) {
+                            mostrarMensaje("Has sido derrotado por el EnteSuperior.");
+                            reiniciarJuego();
+                            return;
+                        }
                     }
-                    pe.setActivo(false); // El proyectil se destruye al impactar al jugador
+                    pe.setActivo(false);
                 }
             } else {
                 proyectilesEnemigos.remove(i);
