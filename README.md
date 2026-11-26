@@ -7,7 +7,6 @@ The Pianist, leader of a jazz band on the verge of breaking up, is transported t
 
 Each rescued member contributes their own weapon and attack pattern, allowing players to switch between abilities to defeat the main antagonist: the **Ente Superior**.
 
----
 ## Game Controls
 
 | Action | Primary Keys | Alternative Keys |
@@ -20,8 +19,6 @@ Each rescued member contributes their own weapon and attack pattern, allowing pl
 | **Pause Menu** | `ESC` | — |
 | **Save Game** | `G` | — |
 | **Load Game** | `C` | — |
-
----
 
 ## Project Structure
 ```text
@@ -51,7 +48,6 @@ Arpegio/
 * **Recommended IDE:** Apache NetBeans IDE 31.
 * *Tested only on Windows 11*
 
----
 ## Authors
 
 * **xaddew | Christhoper** — Developer
