@@ -29,16 +29,16 @@ Arpegio/
 │   ├── controlador/
 │   │   └── JuegoControlador.java
 │   ├── modelo/
-│   │   ├── combate/       # Projectile.java, EnemyProjectile.java, Target.java
-│   │   ├── enemigos/      # Enemy.java, MinorEnemy.java, SuperiorEntity.java
-│   │   ├── escenario/     # Block.java, MovingPlatform.java, Lever.java
-│   │   ├── gestores/      # LevelManager.java, LevelContent.java
-│   │   ├── jugadores/     # BandMember.java, Pianist.java
+│   │   ├── combate/       # Proyectil.java, ProyectilEnemigo.java
+│   │   ├── enemigos/      # Enemigo.java, EnemigoMenor.java, EnteSuperior.java
+│   │   ├── escenario/     # Bloque.java, PlataformaMovil.java, Palanca.java
+│   │   ├── gestores/      # GestorNivel.java
+│   │   ├── jugadores/     # IntegranteBanda.java, Pianista.java
 │   │   └── Partida.java
-│   ├── persistencia/      # FileManagement.java, RankingManagement.java, RankingLog.java
-│   └── vista/             # MainWindow.java, GameWindow.java, LevelPanel.java, PauseMenu.java, RankingWindow.java
+│   ├── persistencia/      # GestionArchivo.java, GestionRanking.java, RegistroRanking.java
+│   └── vista/             # VentanaPrincipal.java, VentanaJuego.java, NivelPanel.java, MenuPausa.java, VentanaRaking.java
 ├── assets/
-│   ├── niveles/           # CSV files for the 24 rooms (room1.csv - room24.csv)
+│   ├── niveles/           # CSV files for the 24 rooms (sala1.csv - sala24.csv)
 │   └── ranking.csv        # History of highest scores
 ├── partida.txt            # Permanent game save file
 └── README.md
