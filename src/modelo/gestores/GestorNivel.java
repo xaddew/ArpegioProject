@@ -7,6 +7,8 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
+import modelo.escenario.Palanca;
+import modelo.escenario.PlataformaMovil;
 
 public class GestorNivel {
     
@@ -16,6 +18,9 @@ public class GestorNivel {
         public ArrayList<Rectangle> bloquesMuerte = new ArrayList<>();
         public ArrayList<Point> spawnsEnemigos = new ArrayList<>();
         public ArrayList<Rectangle> monedas = new ArrayList<>();
+        public ArrayList<PlataformaMovil> plataformasMoviles = new ArrayList<>();
+        public ArrayList<Palanca> palancas = new ArrayList<>();
+        public ArrayList<Rectangle> puertas = new ArrayList<>(); 
     }
     
     public static ContenidoNivel cargarNivel(String rutaArchivo) {
@@ -65,11 +70,25 @@ public class GestorNivel {
                     }
                     
                     else if (tipo == 5) {
-                        // registramos la moneda (haciéndola un poco más pequeña y centrada en la celda de 40x40)
                         int tamMoneda = 16;
                         int offsetX = (tamanioBloque - tamMoneda) / 2; // Centrado horizontal
                         int offsetY = (tamanioBloque - tamMoneda) / 2; // Centrado vertical
                         nivel.monedas.add(new Rectangle(posX + offsetX, posY + offsetY, tamMoneda, tamMoneda));
+                    }
+                    else if (tipo == 6) {
+                        int tamPalanca = 30;
+                        int offsetX = (tamanioBloque - tamPalanca) / 2;
+                        int offsetY = tamanioBloque - tamPalanca;
+                        nivel.palancas.add(new Palanca(posX + offsetX, posY + offsetY, tamPalanca, tamPalanca));
+                    }
+                    
+                    else if (tipo == 7 || tipo == 8) {
+
+                        nivel.plataformasMoviles.add(new PlataformaMovil(posX, posY, 80, 20, tipo, 120));
+                    }
+                    else if (tipo == 9) {
+                        // Puerta o barrera sólida de 40x40
+                        nivel.puertas.add(new Rectangle(posX, posY, tamanioBloque, tamanioBloque));
                     }
                 }
                 fila++;

@@ -14,7 +14,7 @@ public class Pianista extends IntegranteBanda {
     private final int maxSaltos = 2;
     
     private int modoInstrumento = 0;    //0 = piano - 1 = saxo - 2 = bateria
-    private final String[] nombresInstrumento = {"Piano","Saxofon","Bateria"};
+    private final String[] nombresInstrumento = {"Pianista","Saxofonista","Baterista"};
 
     public Pianista(int posX, int posY) {
         super(posX, posY, 30, 37, 3);
@@ -46,7 +46,7 @@ public class Pianista extends IntegranteBanda {
         this.saltosRealizados = 0;
     }
     
-    public void cambiarInstrumento(int numeroSala) {
+    public boolean cambiarInstrumento(int numeroSala) {
        int maxModoDisponible = 0; // Por defecto solo Piano (Sala 1 a 11)
 
        if (numeroSala >= 23) {
@@ -57,12 +57,12 @@ public class Pianista extends IntegranteBanda {
 
        // Si no ha desbloqueado más armas, se queda en Piano
        if (maxModoDisponible == 0) {
-           this.modoInstrumento = 0;
-           return;
+           return false;
        }
 
        // Alternar solo entre los instrumentos desbloqueados hasta el momento
        this.modoInstrumento = (this.modoInstrumento + 1) % (maxModoDisponible + 1);
+       return true;
    }
     
     public String getNombreIntrumentoActual() {

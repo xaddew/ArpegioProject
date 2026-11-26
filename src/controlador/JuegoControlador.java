@@ -22,6 +22,8 @@ import modelo.gestores.GestorNivel.ContenidoNivel;
 import vista.PausaMenu;
 import modelo.enemigos.Enemigo;
 import modelo.enemigos.EnemigoMenor;
+import modelo.escenario.Palanca;
+import modelo.escenario.PlataformaMovil;
 
 public class JuegoControlador implements KeyListener, ActionListener {
     
@@ -35,6 +37,9 @@ public class JuegoControlador implements KeyListener, ActionListener {
     private ArrayList<Rectangle> bloquesDanio;
     private ArrayList<Rectangle> bloquesMuerte;
     private ArrayList<Rectangle> monedas;
+    private ArrayList<PlataformaMovil> plataformasMoviles;
+    private ArrayList<Palanca> palancas;
+    private ArrayList<Rectangle> puertas;
     
     private Timer timer;
     
@@ -54,8 +59,8 @@ public class JuegoControlador implements KeyListener, ActionListener {
     private int tiempoSegundos = 0;
     
     //coords de la matriz de salas
-    private int numeroSala = 1;
-    private final int maxSalas = 5;     //LIMITE DE SALAS PARA TERMINAR EL JUEGO
+    private int numeroSala = 6;
+    private final int maxSalas = 20;     //LIMITE DE SALAS PARA TERMINAR EL JUEGO
     private final String rutaBase = "assets/niveles/";
 
     public JuegoControlador(Pianista pianista, NivelPanel nivelPanel,JLayeredPane capas,PausaMenu pausa) {
@@ -63,10 +68,14 @@ public class JuegoControlador implements KeyListener, ActionListener {
         this.nivelPanel = nivelPanel;
         
         //carga de la sala inicial
-        ContenidoNivel datosIniciales = GestorNivel.cargarNivel("assets/niveles/sala1.csv");
+        ContenidoNivel datosIniciales = GestorNivel.cargarNivel(obtenerRutaSala(numeroSala));
+        //ContenidoNivel datosIniciales = GestorNivel.cargarNivel("assets/niveles/sala1.csv");
         this.plataformas = datosIniciales.plataformas;
         this.bloquesDanio = datosIniciales.bloquesDanio;
         this.bloquesMuerte = datosIniciales.bloquesMuerte;
+        this.monedas = datosIniciales.monedas;
+        this.plataformasMoviles = datosIniciales.plataformasMoviles;
+        this.palancas = datosIniciales.palancas;
         
         this.proyectiles = new ArrayList<>();
         this.enemigos = new ArrayList<>();
@@ -83,7 +92,9 @@ public class JuegoControlador implements KeyListener, ActionListener {
         this.nivelPanel.setBloquesDanio(this.bloquesDanio); 
         this.nivelPanel.setBloquesMuerte(this.bloquesMuerte);
         this.nivelPanel.setProyectiles(this.proyectiles);
-        this.monedas = datosIniciales.monedas;
+        this.nivelPanel.setMonedas(this.monedas);
+        this.nivelPanel.setPlataformasMoviles(this.plataformasMoviles);
+        this.nivelPanel.setPalancas(this.palancas);
         
         this.nivelPanel.addKeyListener(this);
         this.nivelPanel.setFocusable(true);
@@ -164,11 +175,17 @@ public class JuegoControlador implements KeyListener, ActionListener {
         this.bloquesDanio = datos.bloquesDanio;
         this.bloquesMuerte = datos.bloquesMuerte;
         this.monedas = datos.monedas;
+        this.plataformasMoviles = datos.plataformasMoviles;
+        this.palancas = datos.palancas;
+        
         
         this.nivelPanel.setPlataformas(this.plataformas);
         this.nivelPanel.setBloquesDanio(this.bloquesDanio);
         this.nivelPanel.setBloquesMuerte(this.bloquesMuerte);
         this.nivelPanel.setMonedas(this.monedas);
+        this.nivelPanel.setPlataformasMoviles(this.plataformasMoviles);
+        this.nivelPanel.setPalancas(this.palancas);
+        this.nivelPanel.setPuertas(this.puertas);
         
         //Eliminamos los proyectiles anteriores
         proyectiles.clear();
@@ -192,9 +209,15 @@ public class JuegoControlador implements KeyListener, ActionListener {
 
     @Override
     public void actionPerformed(ActionEvent e) {
+        ArrayList<Rectangle> fijasYPuertas = obtenerPlataformasFijasYPuertas();
+        actualizarPlataformasMoviles(); 
+        ArrayList<Rectangle> todasLasPlataformas  = obtenerTodasLasPlataformas();
+        comprobarInteraccionPalancas();
+        
         actualizarMovimientoJugador();
-        pianista.moverX(plataformas);
-        pianista.aplicarGravedad(nivelPanel.getSueloY(), plataformas);
+        pianista.moverX(fijasYPuertas);
+        pianista.aplicarGravedad(nivelPanel.getSueloY(), fijasYPuertas);
+        
         actualizarProyectiles();
         actualizarEnemigos();
         
@@ -202,6 +225,7 @@ public class JuegoControlador implements KeyListener, ActionListener {
         comprobarColisionEnemigosJugador();
         comprobarColisionesProyectilesEnemigos();
         comprobarRecolectarMonedas();
+        comprobarInteraccionPalancas();
         comprobarCambiosSala(); //verificacion si es que cruzó algun borde
 
         this.nivelPanel.setPuntaje(partida.getPuntajeActual());
@@ -233,6 +257,23 @@ public class JuegoControlador implements KeyListener, ActionListener {
         }
     }
     
+    private void comprobarInteraccionPalancas() {
+        if (pianista == null || !pianista.estaVivo() || palancas == null) return;
+
+        Rectangle hitbox = pianista.getHitbox();
+
+        for (Palanca p : palancas) {
+            if (hitbox.intersects(p.getHitbox())) {
+                if (!p.estaActivada()) {
+                    p.setActivada(true); // Cambia el estado a encendido
+                    System.out.println("¡Palanca activada!");
+
+                    // AQUÍ PUEDES AGREGAR EL EFECTO DESEADO:
+                    // Ejemplo: Desbloquear un pasadizo, hacer sonar un efecto o modificar plataformas
+                }
+            }
+        }
+    }
     
     private void comprobarColisionTrampas() {
         if(pianista == null || !pianista.estaVivo()) {
@@ -295,7 +336,7 @@ public class JuegoControlador implements KeyListener, ActionListener {
     
     private void mostrarVictoria() {
         timer.stop();
-        JOptionPane.showMessageDialog(nivelPanel, "¡Has terminado el Arpegio!","\n Gracias por jugar :)", JOptionPane.INFORMATION_MESSAGE);
+        JOptionPane.showMessageDialog(nivelPanel, "  ¡Has terminado Arpegio! \n       ¡Gracias por Jugar!","GAME OVER", JOptionPane.INFORMATION_MESSAGE);
         reiniciarJuego();
     }
     
@@ -379,6 +420,42 @@ public class JuegoControlador implements KeyListener, ActionListener {
             }
         }
     }
+    private boolean hayPalancaActivada() {
+        if (palancas != null) {
+            for (Palanca p : palancas) {
+                if (p.estaActivada()) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    // Modificación en obtenerTodasLasPlataformas():
+    private ArrayList<Rectangle> obtenerTodasLasPlataformas() {
+        ArrayList<Rectangle> todas = new ArrayList<>();
+
+        // A. Plataformas fijas sólidas (ID 1)
+        if (plataformas != null) {
+            todas.addAll(plataformas);
+        }
+
+        // B. Puertas (ID 9): SI LA PALANCA NO ESTÁ ACTIVADA, ACTÚAN COMO PAREDES SÓLIDAS
+        if (!hayPalancaActivada() && puertas != null) {
+            todas.addAll(puertas);
+        }
+
+        // C. Plataformas móviles (IDs 7 y 8)
+        if (plataformasMoviles != null) {
+            for (PlataformaMovil pm : plataformasMoviles) {
+                if (pm != null) {
+                    todas.add(pm.getHitbox());
+                }
+            }
+        }
+
+        return todas;
+    }
     
     private void intentarCambiarSala(int nuevaSala, int nuevaPosX, int nuevaPosY) {
         String rutaNueva = obtenerRutaSala(nuevaSala);
@@ -391,14 +468,17 @@ public class JuegoControlador implements KeyListener, ActionListener {
             this.bloquesDanio = datosNivel.bloquesDanio;
             this.bloquesMuerte = datosNivel.bloquesMuerte;
             this.monedas = datosNivel.monedas;
+            this.plataformasMoviles = datosNivel.plataformasMoviles;
+            this.palancas = datosNivel.palancas;
+            this.puertas = datosNivel.puertas;
             
             this.nivelPanel.setPlataformas(this.plataformas);
             this.nivelPanel.setBloquesDanio(this.bloquesDanio);
             this.nivelPanel.setBloquesMuerte(this.bloquesMuerte);
             this.nivelPanel.setMonedas(this.monedas);
-            
-            this.monedas = datosNivel.monedas;
-            this.nivelPanel.setMonedas(this.monedas);
+            this.nivelPanel.setPlataformasMoviles(this.plataformasMoviles);
+            this.nivelPanel.setPalancas(this.palancas);
+            this.nivelPanel.setPuertas(this.puertas);
             
             this.proyectiles.clear();
             
@@ -438,6 +518,64 @@ public class JuegoControlador implements KeyListener, ActionListener {
             }
         }
     }
+    
+    // 1. Obtiene únicamente plataformas fijas y puertas (sin meter las móviles para evitar conflictos laterales)
+    private ArrayList<Rectangle> obtenerPlataformasFijasYPuertas() {
+        ArrayList<Rectangle> fijas = new ArrayList<>();
+        if (plataformas != null) {
+            fijas.addAll(plataformas);
+        }
+        if (!hayPalancaActivada() && puertas != null) {
+            fijas.addAll(puertas);
+        }
+        return fijas;
+    }
+    
+    private void actualizarPlataformasMoviles() {
+        if (plataformasMoviles == null || pianista == null || !pianista.estaVivo()) return;
+
+        ArrayList<Rectangle> plataformasFijas = obtenerPlataformasFijasYPuertas();
+
+        for (PlataformaMovil pm : plataformasMoviles) {
+            if (pm == null) continue;
+
+            // 1. Mover la plataforma (comprobando rebote contra plataformas fijas)
+            pm.actualizar(plataformasFijas);
+
+            int px = pianista.getPosX();
+            int py = pianista.getPosY();
+            int pw = pianista.getAncho();
+            int ph = pianista.getAlto();
+
+            // Solape horizontal entre el Pianista y la Plataforma
+            boolean solapeX = (px + pw > pm.getPosX() + 2) && (px < pm.getPosX() + pm.getAncho() - 2);
+
+            // Posición del pie del Pianista respecto al techo de la plataforma
+            int pieJugador = py + ph;
+            boolean cercaDelTecho = (pieJugador >= pm.getPosY() - 8) && (pieJugador <= pm.getPosY() + 12);
+
+            // CASO A: JUGADOR CAYENDO O PARADO SOBRE LA PLATAFORMA (Velocidad Y >= 0)
+            if (solapeX && cercaDelTecho && pianista.getVelocidadY() >= 0) {
+                pianista.setPosX(px + pm.getDeltaX());
+                pianista.setPosY(pm.getPosY() - ph); // Adherido exacto a la superficie
+                pianista.setVelocidadY(0);
+                pianista.setEnSuelo(true);
+                pianista.aterrizar(); // Restablece los saltos (saltosRealizados = 0)
+            } 
+            // CASO B: JUGADOR SALTANDO DESDE ABAJO (Velocidad Y < 0)
+            else if (pianista.getVelocidadY() < 0) {
+                // VALIDACIÓN DE SALTO: Solo choca por abajo si el cuerpo está por DEBAJO del techo de la plataforma
+                boolean vieneDesdeAbajo = (py >= pm.getPosY() + 10);
+
+                if (vieneDesdeAbajo && pianista.getHitbox().intersects(pm.getHitbox())) {
+                    pianista.setVelocidadY(0);
+                    pianista.setPosY(pm.getPosY() + pm.getAlto()); // Rebotar hacia abajo
+                }
+            }
+        }
+    }
+    
+    
     public void guardarPartida(){
         try{
             gestion.guardarPartida(partida);
@@ -495,7 +633,11 @@ public class JuegoControlador implements KeyListener, ActionListener {
         }
         
         if (codigo == KeyEvent.VK_Q) {
-            pianista.cambiarInstrumento(numeroSala); // <--- Se le pasa el número de sala actual
+            boolean sePudoCambiar = pianista.cambiarInstrumento(numeroSala);
+
+            if (!sePudoCambiar) {
+                nivelPanel.mostrarMensajeFlotante("¡No puedo usar esto aún, debo salvar a mi compañero!");
+            }
         }
         
         if(codigo == KeyEvent.VK_LEFT || codigo == KeyEvent.VK_A) {     //botones de izquierda
