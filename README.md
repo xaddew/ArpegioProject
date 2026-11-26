@@ -1,26 +1,58 @@
-# ArpegioProject
-Arpegio es un videojuego 2D de plataformas, acción y disparo táctico desarrollado en Java SE utilizando la biblioteca gráfica Swing. El sistema constituye el Proyecto Final de la asignatura Paradigmas de la Programación, diseñado para demostrar el desarrollo de software orientado a objetos modular y estructurado.
+# ARPEGIO — 2D Video Game in Java Swing
 
+**Arpegio** is a 2D platformer and combat video game developed in **Java** using **Java Swing**. The project implements a strict **Model-View-Controller (MVC)** architecture and serves as the final project for the course *Paradigmas de la Programación*.
 
-GUÍA DE CONTROLES
+## Plot
+The Pianist, leader of a jazz band on the verge of breaking up, is transported to a governed abstract world. To return to the real world and reunite the band, the Pianist must traverse **24 interconnected rooms**, overcome traps, and face enemies to rescue his bandmates: the **Saxophonist** and the **Drummer**.
 
-MOVIMIENTO Y ACCIONES BÁSICAS
-  • Mover a la Izquierda : Flecha Izquierda  o  [A]
-  • Mover a la Derecha   : Flecha Derecha    o  [D]
-  • Saltar / Doble Salto : [Z]               o  [J]
-  • Disparar Proyectil   : [X]               o  [K]
+Each rescued member contributes their own weapon and attack pattern, allowing players to switch between abilities to defeat the main antagonist: the **Higher Being**.
 
-SISTEMA DE COMBATE Y ARMAS
-  • Cambiar Instrumento  : [Q]
+---
+## Game Controls
 
-GESTIÓN DE SISTEMA Y PAUSA
-  • Menú de Pausa        : [ESC] (Escape)
-  • Guardar Partida      : [G]
-  • Cargar Partida       : [C]
+| Action | Primary Keys | Alternative Keys |
+| :--- | :---: | :---: |
+| **Move Left** | `←` (Left Arrow) | `A` |
+| **Move Right** | `→` (Right Arrow) | `D` |
+| **Jump / Double Jump** | `Z` | `J` |
+| **Fire Projectile** | `X` | `K` |
+| **Switch Tool** | `Q` | — |
+| **Pause Menu** | `ESC` | — |
+| **Save Game** | `G` | — |
+| **Load Game** | `C` | — |
 
-ATAJOS DE PRUEBA Y DESARROLLO (MODO DE PRUEBA)
-  • Retroceder de Sala   : [F1]
-  • Avanzar de Sala      : [F2]
+---
 
+## Project Structure
+```text
+Arpegio/
+├── src/
+│   ├── controlador/
+│   │   └── JuegoControlador.java
+│   ├── modelo/
+│   │   ├── combate/       # Projectile.java, EnemyProjectile.java, Target.java
+│   │   ├── enemigos/      # Enemy.java, MinorEnemy.java, SuperiorEntity.java
+│   │   ├── escenario/     # Block.java, MovingPlatform.java, Lever.java
+│   │   ├── gestores/      # LevelManager.java, LevelContent.java
+│   │   ├── jugadores/     # BandMember.java, Pianist.java
+│   │   └── Partida.java
+│   ├── persistencia/      # FileManagement.java, RankingManagement.java, RankingLog.java
+│   └── vista/             # MainWindow.java, GameWindow.java, LevelPanel.java, PauseMenu.java, RankingWindow.java
+├── assets/
+│   ├── niveles/           # CSV files for the 24 rooms (room1.csv - room24.csv)
+│   └── ranking.csv        # History of highest scores
+├── partida.txt            # Permanent game save file
+└── README.md
+```
+## Compilation and Execution
 
-PARA LA EJECUCIÓN CORRECTA DEL PROYECTO, UTILICE APACHE NETBEANS IDE 31
+### Prerequisites
+* **Java Development Kit (JDK):** Version 17 or higher (compatible with JDK 21 / 24).
+* **Recommended IDE:** Apache NetBeans IDE 31.
+* *Tested only on Windows 11*
+
+---
+## Authors
+
+* **xaddew | Christhoper** — Developer
+* **galois392 | Vicente** — Developer
