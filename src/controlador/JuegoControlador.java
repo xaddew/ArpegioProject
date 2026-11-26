@@ -23,6 +23,8 @@ import modelo.enemigos.Enemigo;
 import modelo.enemigos.EnemigoMenor;
 import modelo.escenario.Palanca;
 import modelo.escenario.PlataformaMovil;
+import persistencia.RegistroRanking;
+import vista.VentanaRanking;
 
 public class JuegoControlador implements KeyListener, ActionListener {
     
@@ -56,7 +58,7 @@ public class JuegoControlador implements KeyListener, ActionListener {
     private int tiempoSegundos = 0;
     
     private int numeroSala = 1;
-    private final int maxSalas = 40; // Límite total de salas
+    private final int maxSalas = 2; // Límite total de salas
     private final String rutaBase = "assets/niveles/";
 
     public JuegoControlador(Pianista pianista, NivelPanel nivelPanel, JLayeredPane capas, PausaMenu pausa) {
@@ -284,7 +286,33 @@ public class JuegoControlador implements KeyListener, ActionListener {
     
     private void mostrarVictoria() {
         timer.stop();
-        JOptionPane.showMessageDialog(nivelPanel, " ¡Has terminado Arpegio! \n ¡Gracias por Jugar!","GAME OVER", JOptionPane.INFORMATION_MESSAGE);
+
+        //Guardar la partida actual en el ranking
+        persistencia.RegistroRanking nuevo = new persistencia.RegistroRanking(
+            partida.getJugadorNombre() != null ? partida.getJugadorNombre() : "Pianista",
+            pianista.getVida(),
+            partida.getMonedasRecolectadas(),
+            tiempoSegundos,
+            partida.getEnemigosAsesinados(),
+            partida.getPuntajeActual()
+        );
+        persistencia.GestionRanking.guardarRegistro(nuevo);
+
+        // Abrir la ventana de Ranking creada con NetBeans
+        VentanaRanking ranking = new VentanaRanking(null, true);
+        
+        javax.swing.SwingUtilities.invokeLater(new Runnable() {
+            @Override
+            public void run() {
+                javax.swing.JOptionPane.showMessageDialog(
+                    ranking, // 'ranking' como padre hace que salga centrado sobre la tabla
+                    "¡FELICIDADES! \n¡Has completado Arpegio con éxito!\n\nPuntaje Final: " + partida.getPuntajeActual() + " PTS",
+                    "¡VICTORIA!",
+                    javax.swing.JOptionPane.INFORMATION_MESSAGE
+                );
+            }
+        });
+        ranking.setVisible(true);
         reiniciarJuego();
     }
     
@@ -292,11 +320,16 @@ public class JuegoControlador implements KeyListener, ActionListener {
         for (int i = proyectiles.size() - 1; i >= 0; i--) {
             Proyectil proyectil = proyectiles.get(i);
             if (!proyectil.isActivo()) continue;
-            
+
             for (Enemigo enemigo : enemigos) {
                 if (enemigo.estaVivo() && proyectil.getHitbox().intersects(enemigo.getHitBox())) { 
                     enemigo.recibirDanio(proyectil.getDanio());
                     proyectil.setActivo(false);
+
+                    // Si el enemigo muere con este disparo
+                    if (!enemigo.estaVivo()) {
+                        partida.registrarEnemigoDerrotado(150); // Suma contador + 150 puntos
+                    }
                     break;
                 }
             }
@@ -360,7 +393,7 @@ public class JuegoControlador implements KeyListener, ActionListener {
         for (int i = monedas.size() - 1; i >= 0; i--) {
             Rectangle m = monedas.get(i);
             if (hitbox.intersects(m)) {
-                partida.sumarPuntaje(100);
+                partida.registrarMonedaRecolectada(100); // Suma contador + 100 puntos
                 monedas.remove(i);
                 break;
             }

@@ -15,8 +15,8 @@ public class Partida {
     private double ataquemedidor;
     private int nivelSuelo;
     
-    
-    
+    private int enemigosAsesinados = 0;
+    private int monedasRecolectadas = 0;
     
     public Partida(int nivelSuelo){
         this.nivelSuelo = nivelSuelo;
@@ -24,9 +24,25 @@ public class Partida {
         this.cantidadVidas = 3;
         this.ataquemedidor = 0;
         this.integrantes = new ArrayList<>();
-        
     }
 
+    public void registrarEnemigoDerrotado(int puntos) {
+        this.enemigosAsesinados++;
+        sumarPuntaje(puntos);
+    }
+
+    public void registrarMonedaRecolectada(int puntos) {
+        this.monedasRecolectadas++;
+        sumarPuntaje(puntos);
+    }
+    
+    public int getEnemigosAsesinados() { 
+        return enemigosAsesinados; 
+    }
+    
+    public int getMonedasRecolectadas() { 
+        return monedasRecolectadas; 
+    }
     public List<IntegranteBanda> getIntegrantes() {
         return integrantes;
     }
@@ -77,7 +93,6 @@ public class Partida {
             throw new IllegalArgumentException("");
             
         }
-       
     }
 
     public double getAtaquemedidor() {
@@ -108,10 +123,12 @@ public class Partida {
         return integrantes.remove(integrante);
     }
     
-    public void reiniciar(){
+    public void reiniciar() {
         this.PuntajeActual = 0;
         this.cantidadVidas = 3;
         this.ataquemedidor = 0;
+        this.enemigosAsesinados = 0;
+        this.monedasRecolectadas = 0;
     }
     
     public void sumarPuntaje(int puntos) {
