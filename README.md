@@ -50,5 +50,5 @@ Arpegio/
 
 ## Authors
 
-* **xaddew | Christhoper** — Developer
-* **galois392 | Vicente** — Developer
+* **[@xaddew](https://github.com/xaddew) | Christhoper** — Developer
+* **[@galois392](https://github.com/galois392) | Vicente** — Developer
