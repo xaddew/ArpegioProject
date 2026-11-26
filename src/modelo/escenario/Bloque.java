@@ -1,8 +1,4 @@
-
 package modelo.escenario;
-
-import java.awt.Rectangle;
-
 
 public class Bloque {
     private int posX;

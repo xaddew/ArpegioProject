@@ -17,10 +17,12 @@ import persistencia.GestionArchivo;
 import modelo.Partida;
 import javax.swing.JOptionPane;
 import javax.swing.JLayeredPane;
+import modelo.combate.ProyectilEnemigo;
 import modelo.gestores.GestorNivel.ContenidoNivel;
 import vista.PausaMenu;
 import modelo.enemigos.Enemigo;
 import modelo.enemigos.EnemigoMenor;
+import modelo.enemigos.EnteSuperior;
 import modelo.escenario.Palanca;
 import modelo.escenario.PlataformaMovil;
 import persistencia.RegistroRanking;
@@ -42,6 +44,9 @@ public class JuegoControlador implements KeyListener, ActionListener {
     private ArrayList<Palanca> palancas;
     private ArrayList<Rectangle> puertas;
     private ArrayList<Rectangle> bloquesDesbloqueo;
+    private ArrayList<EnteSuperior> jefes = new ArrayList<>();
+    private ArrayList<ProyectilEnemigo> proyectilesEnemigos = new ArrayList<>();
+    
     
     private Timer timer;
     private Partida partida;
@@ -58,7 +63,7 @@ public class JuegoControlador implements KeyListener, ActionListener {
     private int tiempoSegundos = 0;
     
     private int numeroSala = 1;
-    private final int maxSalas = 2; // Límite total de salas
+    private final int maxSalas = 24; // límite total de salas
     private final String rutaBase = "assets/niveles/";
 
     public JuegoControlador(Pianista pianista, NivelPanel nivelPanel, JLayeredPane capas, PausaMenu pausa) {
@@ -66,6 +71,7 @@ public class JuegoControlador implements KeyListener, ActionListener {
         this.nivelPanel = nivelPanel;
         
         ContenidoNivel datosIniciales = GestorNivel.cargarNivel(obtenerRutaSala(numeroSala));
+        cargarJefesDesdeNivel(datosIniciales.spawnsJefe);
         this.plataformas = datosIniciales.plataformas;
         this.bloquesDanio = datosIniciales.bloquesDanio;
         this.bloquesMuerte = datosIniciales.bloquesMuerte;
@@ -82,6 +88,7 @@ public class JuegoControlador implements KeyListener, ActionListener {
         this.partida = new Partida(nivelPanel.getSueloY());
         this.partida.agregarIntegrante(pianista);
         this.gestion = new GestionArchivo();
+        
         
         this.nivelPanel.setPlataformas(this.plataformas); 
         this.nivelPanel.setBloquesDanio(this.bloquesDanio); 
@@ -191,7 +198,8 @@ public class JuegoControlador implements KeyListener, ActionListener {
         pianista.aplicarGravedad(nivelPanel.getSueloY(), fijasYPuertas);
 
         actualizarProyectiles();
-        actualizarEnemigos(); // <--- Ejecución única por fotograma
+        actualizarEnemigos(); // ejecución única por fotograma
+        actualizarJefeYDisparos();
 
         comprobarColisionTrampas();
         comprobarColisionEnemigosJugador();
@@ -237,30 +245,40 @@ public class JuegoControlador implements KeyListener, ActionListener {
     }
     
     private void comprobarColisionTrampas() {
-        if (pianista == null || !pianista.estaVivo()) return;
-        Rectangle hitbox = pianista.getHitbox();
-        
-        if (bloquesDanio != null) {
-            for (Rectangle b : bloquesDanio) {
-                if (hitbox.intersects(b)) {
-                    if (!pianista.esInvulnerable()) {
-                        pianista.recibirDanio(1);
-                        pianista.setVelocidadY(-7); 
+    if (pianista == null || !pianista.estaVivo()) return;
+    Rectangle hitbox = pianista.getHitbox();
+    
+    // 1. BLOQUES DE DAÑO (Púas / Trampas normales)
+    if (bloquesDanio != null) {
+        for (Rectangle b : bloquesDanio) {
+            if (hitbox.intersects(b)) {
+                if (!pianista.esInvulnerable()) {
+                    pianista.recibirDanio(1);
+                    pianista.setVelocidadY(-7); // Impulso hacia arriba al recibir daño
+                    
+                    // VALIDACIÓN: Si el golpe consumió su última vida, reiniciar partida
+                    if (!pianista.estaVivo()) {
+                        mostrarMensaje("¡Has sido derrotado por una trampa!");
+                        reiniciarJuego();
+                        return;
                     }
-                    break;
                 }
-            }
-        }
-        if (bloquesMuerte != null) {
-            for (Rectangle b : bloquesMuerte) {
-                if (hitbox.intersects(b)) {
-                    mostrarMensaje("¡Has caído en una trampa mortal!");
-                    reiniciarJuego();
-                    break;
-                }
+                break;
             }
         }
     }
+    
+    // 2. BLOQUES DE MUERTE INSTANTÁNEA (Vacío / Trampas mortales)
+    if (bloquesMuerte != null) {
+        for (Rectangle b : bloquesMuerte) {
+            if (hitbox.intersects(b)) {
+                mostrarMensaje("¡Has caído en una trampa mortal!");
+                reiniciarJuego();
+                break;
+            }
+        }
+    }
+}
     
     private String obtenerRutaSala(int numero) {
         return rutaBase + "sala" + numero + ".csv";
@@ -321,15 +339,46 @@ public class JuegoControlador implements KeyListener, ActionListener {
             Proyectil proyectil = proyectiles.get(i);
             if (!proyectil.isActivo()) continue;
 
+            // 1. Colisión con Enemigos normales
             for (Enemigo enemigo : enemigos) {
-                if (enemigo.estaVivo() && proyectil.getHitbox().intersects(enemigo.getHitBox())) { 
+                if (enemigo.estaVivo() && proyectil.getHitbox().intersects(enemigo.getHitBox())) {
                     enemigo.recibirDanio(proyectil.getDanio());
                     proyectil.setActivo(false);
+                    if (!enemigo.estaVivo()) partida.registrarEnemigoDerrotado(150);
+                    break;
+                }
+            }
 
-                    // Si el enemigo muere con este disparo
-                    if (!enemigo.estaVivo()) {
-                        partida.registrarEnemigoDerrotado(150); // Suma contador + 150 puntos
+            // 2. Colisión con el JEFE FINAL
+            // Colisión de Proyectiles con el JEFE FINAL
+            // Colisión con el JEFE FINAL (EnteSuperior)
+            for (EnteSuperior j : jefes) {
+                if (j.estaVivo() && proyectil.getHitbox().intersects(j.getHitBox())) {
+
+                    // 1. Si tiene un escudo activo
+                    if (j.tieneEscudo()) {
+                        if (proyectil.getTipoInstrumento() == j.getEscudoActivo()) {
+                            String escudoRoto = j.getNombreEscudoActual();
+                            j.romperEscudo();
+                            nivelPanel.mostrarMensajeFlotante("¡Escudo de " + escudoRoto + " destruido!");
+                        } else {
+                            nivelPanel.mostrarMensajeFlotante("¡Inmune! Usa el " + j.getNombreEscudoActual() + " para romper el escudo.");
+                        }
+                    } 
+                    // 2. Sin escudo: Recibe daño directo a la vida
+                    else {
+                        j.recibirDanio(proyectil.getDanio());
+                        j.verificarNuevosEscudos(); // Comprueba si bajó al 75% o 50% de vida para desplegar el siguiente escudo
+
+                        if (!j.estaVivo()) {
+                            nivelPanel.mostrarMensajeFlotante("EnteSuperior Derrotado!");
+                            partida.registrarEnemigoDerrotado(1000); // +1000 Puntos por derrotarlo
+                        } else if (j.tieneEscudo()) {
+                            nivelPanel.mostrarMensajeFlotante("¡EnteSuperior activó su Escudo de " + j.getNombreEscudoActual() + "!");
+                        }
                     }
+
+                    proyectil.setActivo(false);
                     break;
                 }
             }
@@ -377,13 +426,26 @@ public class JuegoControlador implements KeyListener, ActionListener {
         Rectangle hitbox = pianista.getHitbox();
 
         for (int i = bloquesDesbloqueo.size() - 1; i >= 0; i--) {
-            Rectangle b = bloquesDesbloqueo.get(i);
+               Rectangle b = bloquesDesbloqueo.get(i);
+
             if (hitbox.intersects(b)) {
-                bloquesDesbloqueo.remove(i);
-                pianista.desbloquearSaxofon();
-                nivelPanel.mostrarMensajeFlotante("¡Saxofón desbloqueado! Presiona [Q] para cambiar de arma.");
+                bloquesDesbloqueo.remove(i); // El bloque desaparece al tocarlo
+
+                // 1. Si aún no tiene el Saxofón, desbloquea el Saxofón
+                if(!pianista.isSaxofonDesbloqueado()) {
+                    pianista.desbloquearSaxofon();
+                    nivelPanel.mostrarMensajeFlotante("¡Saxofón desbloqueado! Presiona [Q] para utilizarla.");
+                } 
+                // 2. Si ya tiene el Saxofón pero no la Batería, desbloquea la Batería
+                else if (!pianista.isBateriaDesbloqueada()) {
+                    pianista.desbloquearBateria();
+                    nivelPanel.mostrarMensajeFlotante("¡Batería desbloqueada! Presiona [Q] para utilizarla.");
+                }
+
+                break; // Procesa una colisión por ciclo
             }
         }
+        
     }
     
     private void comprobarRecolectarMonedas() {
@@ -436,6 +498,8 @@ public class JuegoControlador implements KeyListener, ActionListener {
             this.palancas = datosNivel.palancas;
             this.puertas = datosNivel.puertas;
             this.bloquesDesbloqueo = datosNivel.bloquesDesbloqueo;
+            
+            cargarJefesDesdeNivel(datosNivel.spawnsJefe);
             
             this.nivelPanel.setPlataformas(this.plataformas);
             this.nivelPanel.setBloquesDanio(this.bloquesDanio);
@@ -519,15 +583,70 @@ public class JuegoControlador implements KeyListener, ActionListener {
         }
     }
     
+    private void cargarJefesDesdeNivel(ArrayList<Point> spawnsJefe) {
+        this.jefes.clear();
+        this.proyectilesEnemigos.clear();
+
+        if (spawnsJefe != null) {
+            for (Point p : spawnsJefe) {
+                this.jefes.add(new EnteSuperior(p.x, p.y));
+            }
+        }
+        this.nivelPanel.setJefes(this.jefes);
+        this.nivelPanel.setProyectilesEnemigos(this.proyectilesEnemigos);
+    }
+    
+    private void actualizarJefeYDisparos() {
+        if (jefes == null) return;
+
+        ArrayList<Rectangle> todasLasPlataformas = obtenerTodasLasPlataformas();
+
+        for (EnteSuperior j : jefes) {
+            if (j.estaVivo()) {
+                // Mueve al Jefe como un enemigo normal
+                j.mover(todasLasPlataformas, bloquesDanio);
+
+                // Genera DOS disparos a la vez (uno superior y uno inferior)
+                if (j.puedoDisparar()) {
+                    int posXDisparo = j.isMovimientoDerecha() ? (j.getPosX() + j.getAncho()) : (j.getPosX() - 15);
+
+                    // Disparo 1 (Línea Superior)
+                    proyectilesEnemigos.add(new ProyectilEnemigo(posXDisparo, j.getPosY() + 20, j.isMovimientoDerecha()));
+                    // Disparo 2 (Línea Inferior)
+                    proyectilesEnemigos.add(new ProyectilEnemigo(posXDisparo, j.getPosY() + 50, j.isMovimientoDerecha()));
+                }
+            }
+        }
+        for (int i = proyectilesEnemigos.size() - 1; i >= 0; i--) {
+            ProyectilEnemigo pe = proyectilesEnemigos.get(i);
+            if (pe.isActivo()) {
+                pe.mover();
+
+                // Daño al Pianista
+                if (pianista != null && pianista.estaVivo() && pe.getHitbox().intersects(pianista.getHitbox())) {
+                    if (!pianista.esInvulnerable()) {
+                        pianista.recibirDanio(1);
+                        pianista.setVelocidadY(-5);
+                    }
+                    pe.setActivo(false); // El proyectil se destruye al impactar al jugador
+                }
+            } else {
+                proyectilesEnemigos.remove(i);
+            }
+        }
+    }
+    
     public void guardarPartida() {
         try {
+            // Asignar el numero de sala actual antes de guardar
+            partida.setNumeroSala(this.numeroSala);
             gestion.guardarPartida(partida);
-            mostrarMensaje("Partida guardada");
+            mostrarMensaje("Partida guardada en la Sala " + numeroSala);
         } catch (IOException ex) {
             mostrarMensaje("No se pudo guardar la partida: " + ex.getMessage());
         }
     }
-    
+
     public void cargarPartida() {
         if (!gestion.existePartida()) {
             mostrarMensaje("No hay una partida guardada");
@@ -535,20 +654,26 @@ public class JuegoControlador implements KeyListener, ActionListener {
         }
         try {
             gestion.cargarPartida(partida);
+            // Cargar el nivel CSV correspondiente a la sala guardada
+            this.numeroSala = partida.getNumeroSala();
+            intentarCambiarSala(this.numeroSala, pianista.getPosX(), pianista.getPosY());
             proyectiles.clear();
-            mostrarMensaje("Partida cargada");
+            mostrarMensaje("Partida cargada en la Sala " + this.numeroSala);
         } catch (IOException ex) {
             mostrarMensaje("No se pudo cargar la partida: " + ex.getMessage());
         }
     }
+
+    public void cargarPartidaGuardada() throws IOException {
+        gestion.cargarPartida(partida);
+        // Reconstruir el mapa de la sala al iniciar desde el menu
+        this.numeroSala = partida.getNumeroSala();
+        intentarCambiarSala(this.numeroSala, pianista.getPosX(), pianista.getPosY());
+        proyectiles.clear(); 
+    }
     
     public void setNombreJugador(String nombre) {
         partida.setJugadorNombre(nombre);
-    }
-    
-    public void cargarPartidaGuardada() throws IOException {
-        gestion.cargarPartida(partida);
-        proyectiles.clear(); 
     }
  
     public void mostrarMensaje(String mensaje) {

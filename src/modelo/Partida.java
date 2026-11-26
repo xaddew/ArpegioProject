@@ -1,9 +1,8 @@
-
 package modelo;
+
 import modelo.jugadores.IntegranteBanda;
 import java.util.ArrayList;
 import java.util.List;
-
 
 public class Partida {
     
@@ -14,11 +13,12 @@ public class Partida {
     private int cantidadVidas;
     private double ataquemedidor;
     private int nivelSuelo;
+    private int numeroSala = 1;
     
     private int enemigosAsesinados = 0;
     private int monedasRecolectadas = 0;
     
-    public Partida(int nivelSuelo){
+    public Partida(int nivelSuelo) {
         this.nivelSuelo = nivelSuelo;
         this.PuntajeActual = 0;
         this.cantidadVidas = 3;
@@ -26,11 +26,13 @@ public class Partida {
         this.integrantes = new ArrayList<>();
     }
 
+    // suma puntos y registra enemigo derrotado
     public void registrarEnemigoDerrotado(int puntos) {
         this.enemigosAsesinados++;
         sumarPuntaje(puntos);
     }
 
+    // suma puntos y registra moneda recolectada
     public void registrarMonedaRecolectada(int puntos) {
         this.monedasRecolectadas++;
         sumarPuntaje(puntos);
@@ -43,6 +45,7 @@ public class Partida {
     public int getMonedasRecolectadas() { 
         return monedasRecolectadas; 
     }
+
     public List<IntegranteBanda> getIntegrantes() {
         return integrantes;
     }
@@ -55,18 +58,28 @@ public class Partida {
         return JugadorNombre;
     }
     
+    public int getNumeroSala() {
+        return numeroSala;
+    }
+
+    public void setNumeroSala(int numeroSala) {
+        if (numeroSala >= 1) {
+            this.numeroSala = numeroSala;
+        }
+    }
+    
+    //valida y asigna el nombre del jugador
     public void setJugadorNombre(String JugadorNombre) {
-         if (JugadorNombre == null || JugadorNombre.trim().isEmpty()) {
+        if (JugadorNombre == null || JugadorNombre.trim().isEmpty()) {
             throw new IllegalArgumentException("El nombre no puede estar vacío");
         }
-        if (JugadorNombre.contains(";")) {      // ';' es el separador del archivo de guardado
+        if (JugadorNombre.contains(";")) { // ';' es el separador del archivo de guardado
             throw new IllegalArgumentException("El nombre no puede contener ';'");
         }
         if (JugadorNombre.trim().length() > 15) {
             throw new IllegalArgumentException("El nombre no puede superar 15 caracteres");
         }
         this.JugadorNombre = JugadorNombre.trim();
-        
     }
 
     public int getPuntajeActual() {
@@ -74,12 +87,11 @@ public class Partida {
     }
 
     public void setPuntajeActual(int PuntajeActual) {
-          if(PuntajeActual >= 0){                 // antes: > 0, rechazaba el 0
+        if (PuntajeActual >= 0) {
             this.PuntajeActual = PuntajeActual;
-        }else{
+        } else {
             throw new IllegalArgumentException("El puntaje actual no puede ser menor a cero");
         }
-        
     }
 
     public int getCantidadVidas() {
@@ -87,11 +99,10 @@ public class Partida {
     }
 
     public void setCantidadVidas(int cantidadVidas) {
-        if(cantidadVidas > 0){
-             this.cantidadVidas = cantidadVidas;
-        }else{
-            throw new IllegalArgumentException("");
-            
+        if (cantidadVidas > 0) {
+            this.cantidadVidas = cantidadVidas;
+        } else {
+            throw new IllegalArgumentException("Vidas invalidas");
         }
     }
 
@@ -100,10 +111,9 @@ public class Partida {
     }
 
     public void setAtaquemedidor(double ataquemedidor) {
-        if(ataquemedidor > 0){
+        if (ataquemedidor > 0) {
             this.ataquemedidor = ataquemedidor;
         }
-        
     }
 
     public int getNivelSuelo() {
@@ -113,16 +123,17 @@ public class Partida {
     public void setNivelSuelo(int nivelSuelo) {
         this.nivelSuelo = nivelSuelo;
     }
-    //METODO PARA ADMINISTRAR LA LISTA
-    
-    public void agregarIntegrante(IntegranteBanda integrante){
+
+    // administra la lista de integrantes
+    public void agregarIntegrante(IntegranteBanda integrante) {
         integrantes.add(integrante);
-        
     }
+
     public boolean eliminarIntegrante(IntegranteBanda integrante) {
         return integrantes.remove(integrante);
     }
-    
+
+    //se resetea la partida
     public void reiniciar() {
         this.PuntajeActual = 0;
         this.cantidadVidas = 3;
@@ -130,7 +141,8 @@ public class Partida {
         this.enemigosAsesinados = 0;
         this.monedasRecolectadas = 0;
     }
-    
+
+    //suma puntos si son mayores a cero
     public void sumarPuntaje(int puntos) {
         if (puntos > 0) {
             this.PuntajeActual += puntos;

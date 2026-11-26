@@ -1,5 +1,5 @@
-
 package arpegioproject;
+
 import controlador.JuegoControlador;
 import controlador.MenuControlador;
 import javax.swing.SwingUtilities;
@@ -14,22 +14,18 @@ public class ArpegioProject {
         SwingUtilities.invokeLater(new Runnable() {
             @Override
             public void run() {
-                //Crea el objeto de la clase VentanaPrincipal
+                //crea objeto de la ventana principal
                 VentanaPrincipal menu = new VentanaPrincipal();
-                //Creamos el objeto menu con tres parametros 
-               new MenuControlador(menu, new GestionArchivo(), //Le entrega al controlador la vista ventana
-                       //Pasamos el parametro Gestion para conectarla con las funcionalidades de persistencia
-                    new MenuControlador.Iniciador() { //Creamos la interfaz iniciador que pertenece al menuControlador
-                        @Override
-                        public void iniciar(String nombre, boolean continuar) throws IOException {
-                            new VentanaJuego(nombre, continuar); //Creamos la ventana
-                        }
-                    });
-               
-               menu.setVisible(true);
-                //Mostramos el menu
-           
-                
+
+                //inicia el controlador del menu conectando vista y persistencia
+                new MenuControlador(menu, new GestionArchivo(), new MenuControlador.Iniciador() {
+                    @Override
+                    public void iniciar(String nombre, boolean continuar) throws IOException {
+                        new VentanaJuego(nombre, continuar); //crea la ventana de juego
+                    }
+                });
+
+                menu.setVisible(true); //muestra el menu
             }
         });
     }

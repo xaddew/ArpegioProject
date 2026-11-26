@@ -5,6 +5,8 @@ import java.util.ArrayList;
 import java.util.Scanner;
 
 public class GestorNiveles {
+
+    //lee el archivo csv y carga los bloques de la sala
     public static ArrayList<Bloque> cargarSala(String rutaArchivo) {
         ArrayList<Bloque> bloques = new ArrayList<>();
         
@@ -16,7 +18,8 @@ public class GestorNiveles {
             while (scanner.hasNextLine()) {
                 String linea = scanner.nextLine();
                 
-                if(linea.trim().isEmpty() || linea.startsWith("/*") || linea.startsWith("*")) {
+                //ignora lineas vacias o comentarios
+                if (linea.trim().isEmpty() || linea.startsWith("/*") || linea.startsWith("*")) {
                     continue;
                 }
                 
@@ -24,7 +27,8 @@ public class GestorNiveles {
                 for (int col = 0; col < valores.length; col++) {
                     int tipo = Integer.parseInt(valores[col].trim());
                     
-                    if(tipo > 0) {
+                    //si hay un bloque lo agrega en la coordenada correspondiente
+                    if (tipo > 0) {
                         int posX = col * 40;
                         int posY = fila * 40;
                         bloques.add(new Bloque(posX, posY, 40, 40, tipo));
@@ -33,7 +37,7 @@ public class GestorNiveles {
                 fila++;
             }
             scanner.close();
-        }catch(Exception e) {
+        } catch (Exception e) {
             System.out.println("Error al cargar la sala " + e.getMessage());
         }
         return bloques;

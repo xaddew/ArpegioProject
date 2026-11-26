@@ -35,6 +35,7 @@ public abstract class Enemigo {
         this.movimientoDerecha = movimientoDerecha;
     }
     
+    //mueve al enemigo comprobando colisiones y bordes
     public void mover(ArrayList<Rectangle> plataformas, ArrayList<Rectangle> bloquesDanio) {
         int avance = movimientoDerecha ? velocidad : -velocidad;
         posX += avance;
@@ -42,7 +43,7 @@ public abstract class Enemigo {
         Rectangle hitbox = getHitBox();
         boolean choco = false;
 
-        // 1. Colisión lateral con plataformas sólidas (paredes)
+        //colision lateral con paredes
         if (plataformas != null) {
             for (Rectangle p : plataformas) {
                 if (hitbox.intersects(p)) {
@@ -52,12 +53,12 @@ public abstract class Enemigo {
             }
         }
 
-        // 2. Comprobar límites de patrulla horizontales de la sala
+        //limites de patrulla
         if (posX + ancho >= limiteDerecho || posX <= limiteIzquierdo) {
             choco = true;
         }
 
-        // 3. Sensor de suelo (Comprueba si hay plataforma o bloque de daño debajo)
+        //sensor para no caer al vacio
         if (!choco) {
             int sensorX = movimientoDerecha ? (posX + ancho - 5) : posX;
             Rectangle sensorSuelo = new Rectangle(sensorX, posY + alto - 2, 5, 5);
@@ -82,56 +83,73 @@ public abstract class Enemigo {
                 }
             }
 
-            // Si el pie está en el aire (precipicio), gira
             if (!haySuelo) {
                 choco = true;
             }
         }
 
-        // Retrocede el paso y cambia de sentido al encontrar obstáculo/precipicio
+        //si choca o no hay suelo cambia de direccion
         if (choco) {
             posX -= avance;
             movimientoDerecha = !movimientoDerecha;
         }
     }
     
+    //descuenta vida al enemigo
     public void recibirDanio(int cantidad) {
-        if (cantidad <= 0 || vida <= 0) return;
+        if (cantidad <= 0 || vida <= 0) {
+            return;
+        }
         vida -= cantidad;
-        if (vida < 0) vida = 0;
+        if (vida < 0) {
+            vida = 0;
+        }
     }
        
     public int getPosX() { 
         return posX; 
     }
+
     public int getPosY() { 
         return posY; 
     }
+
     public int getAncho() { 
-        return ancho; }
-    public int getAlto() { return alto; 
+        return ancho; 
     }
+
+    public int getAlto() { 
+        return alto; 
+    }
+
     public int getVelocidad() { 
         return velocidad; 
     }
+
     public boolean isMovimientoDerecha() { 
         return movimientoDerecha; 
     }
+
     public int getLimiteIzquierdo() { 
         return limiteIzquierdo; 
     }
+
     public int getLimiteDerecho() { 
         return limiteDerecho; 
     }
+
     public boolean estaVivo() { 
         return vida > 0; 
     }
+
     public int getVida() { 
         return vida; 
     }
+
     public int getVidaMax() { 
         return vidaMax; 
     }
+
     public Rectangle getHitBox() { 
         return new Rectangle(posX, posY, ancho, alto); 
     }

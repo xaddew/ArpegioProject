@@ -1,4 +1,3 @@
-
 package modelo.combate;
 
 import java.awt.Color;
@@ -19,7 +18,7 @@ public class Proyectil {
     private int distanciaRec;
     private int alcanceMax;
     
-    private int tipoInstrumento;        //0 = piano - 1 = saxofon - 2 = bateria
+    private int tipoInstrumento; //0 = piano - 1 = saxofon - 2 = bateria
     private Color color;
 
     public Proyectil(int posX, int posY, boolean direccionD, int tipoInstrumento) {
@@ -30,8 +29,9 @@ public class Proyectil {
         this.distanciaRec = 0;
         this.tipoInstrumento = tipoInstrumento;
         
+        //asigna valores segun el instrumento
         switch (tipoInstrumento) {
-            case 1: //saxofon (rapido)
+            case 1: // saxofon (rapido)
                 this.ancho = 7;
                 this.alto = 7;
                 this.velocidad = 55;
@@ -53,25 +53,26 @@ public class Proyectil {
                 this.velocidad = 12;
                 this.danio = 2;
                 this.alcanceMax = 500;
-                this.color = Color.YELLOW;
+                this.color = Color.GREEN;
                 break;
         }
     }
     
+    //mueve el proyectil en la direccion correspondiente
     public void mover() {
-        if(!activo) {
+        if (!activo) {
             return;
         }
-        if(direccionD) {
+        if (direccionD) {
             this.posX += velocidad;
-        }
-        else {
+        } else {
             this.posX -= velocidad;
         }
         
         this.distanciaRec += velocidad;
         
-        if(this.distanciaRec >= alcanceMax || this.posX < -50 || this.posY > 850) {
+        //desactiva si supera el limite o sale del mapa
+        if (this.distanciaRec >= alcanceMax || this.posX < -50 || this.posY > 850) {
             this.activo = false;
         }
     }

@@ -14,7 +14,7 @@ public class Palanca {
         this.posY = posY;
         this.ancho = ancho;
         this.alto = alto;
-        this.activada = false; // Nace desactivada por defecto
+        this.activada = false; //nace desactivada por defecto
     }
 
     public boolean estaActivada() {
@@ -25,6 +25,7 @@ public class Palanca {
         this.activada = activada;
     }
 
+    // cambia el estado de la palanca
     public void alternarEstado() {
         this.activada = !this.activada;
     }
@@ -36,12 +37,15 @@ public class Palanca {
     public int getPosX() { 
         return posX; 
     }
+
     public int getPosY() { 
         return posY; 
     }
+
     public int getAncho() { 
         return ancho; 
     }
+
     public int getAlto() { 
         return alto; 
     }

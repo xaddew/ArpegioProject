@@ -45,35 +45,32 @@ public abstract class IntegranteBanda {
         this.ultimoDanioRecibido = 0;
     }
 
-    // ancho, alto y enSuelo no agregué setters pq no hace falta modificar el valor de ninguno de esos.
+    //metodo abstracto de movimiento para los personajes jugables
+    public abstract void mover();
     
-    public abstract void mover();       //el asbtract de mover que debe heredarse en todos los personajes jugables
-    
+    //mueve en X y comprueba colisiones horizontales
     public void moverX(ArrayList<Rectangle> plataformas) {
         this.posX += velocidadX;
         
-        if(velocidadX > 0) {
+        if (velocidadX > 0) {
             setMirandoDer(true);
-        }
-        
-        else if(velocidadX < 0) {
+        } else if (velocidadX < 0) {
             setMirandoDer(false);
         }
         
-        if(plataformas != null) {
-            for(Rectangle p : plataformas) {
-                if(getHitbox().intersects(p)) {
-                    if(velocidadX > 0) {
+        if (plataformas != null) {
+            for (Rectangle p : plataformas) {
+                if (getHitbox().intersects(p)) {
+                    if (velocidadX > 0) {
                         this.posX = p.x - this.ancho;
-                    }
-                    else if(velocidadX < 0) {
+                    } else if (velocidadX < 0) {
                         this.posX = p.x + p.width;
                     }
                 }
             }
         }
     }
-    
+        // comprueba si transcurrio el cooldown de disparo
     public boolean puedoDisparar() {
         long tiempoActual = System.currentTimeMillis();
         return (tiempoActual - ultimoDisparo) >= cooldownDisparo;
@@ -83,26 +80,25 @@ public abstract class IntegranteBanda {
         this.ultimoDisparo = System.currentTimeMillis();
     }
     
+    //aplica gravedad y gestiona colisiones verticales con plataformas
     public void aplicarGravedad(int limiteSueloY, ArrayList<Rectangle> plataformas) {
         this.velocidadY += gravedad;
         this.posY += velocidadY;
         
         boolean pisandoPlataforma = false;
     
-        //fix para que el jugador no pueda subir por debajo de las plataformas
-        if(plataformas != null) {
+        //evita atravesar plataformas por debajo o al caer
+        if (plataformas != null) {
             for (Rectangle p : plataformas) {
-                if(getHitbox().intersects(p)) {
-                    if(velocidadY >= 0) {
+                if (getHitbox().intersects(p)) {
+                    if (velocidadY >= 0) {
                         this.posY = p.y - this.alto;
                         this.velocidadY = 0;
                         this.enSuelo = true;
                         pisandoPlataforma = true;
                         aterrizar();
                         break;
-                    }
-                    
-                    else if (velocidadY < 0) {
+                    } else if (velocidadY < 0) {
                         this.posY = p.y + p.height;
                         this.velocidadY = 0;
                         break;
@@ -110,7 +106,7 @@ public abstract class IntegranteBanda {
                 }
             }
         }  
-        if(!pisandoPlataforma) {
+        if (!pisandoPlataforma) {
             this.enSuelo = false;
         }
     }
@@ -119,21 +115,21 @@ public abstract class IntegranteBanda {
         
     }
     
+    //comprueba el tiempo de invulnerabilidad
     public boolean esInvulnerable() {
         return (System.currentTimeMillis() - ultimoDanioRecibido) < cooldownInvulnerabilidad;
     }
     
+    //descuenta vida si no es invulnerable
     public void recibirDanio(int cantidad) {
-        if(!esInvulnerable()) {
+        if (!esInvulnerable()) {
             this.vida -= cantidad;
-            if(this.vida < 0) {
+            if (this.vida < 0) {
                 this.vida = 0;
             }
             this.ultimoDanioRecibido = System.currentTimeMillis();
         }
-    }
-    
-    public boolean estaVivo() {
+    }    public boolean estaVivo() {
         return this.vida > 0;
     }
     
@@ -177,12 +173,13 @@ public abstract class IntegranteBanda {
         return vida;
     }
 
+    //asigna o restaura la vida dentro de los limites
     public void setVida(int vida) {
-        if(vida > vidaMax) {
-            this.alto = vidaMax;
-        } else if (this.vida < 0) {
+        if (vida > vidaMax) {
+            this.vida = vidaMax;
+        } else if (vida < 0) {
             this.vida = 0;
-        }else{ //Para restaurar la vida del personaje
+        } else {
             this.vida = vida;
         }
     }
@@ -242,6 +239,4 @@ public abstract class IntegranteBanda {
     public void setCooldownDisparo(int cooldownDisparo) {
         this.cooldownDisparo = cooldownDisparo;
     }
-    
-    
 }

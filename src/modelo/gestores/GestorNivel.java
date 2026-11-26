@@ -12,6 +12,7 @@ import modelo.escenario.PlataformaMovil;
 
 public class GestorNivel {
     
+    //almacena todos los elementos del nivel leidos del csv
     public static class ContenidoNivel {
         public ArrayList<Rectangle> plataformas = new ArrayList<>();
         public ArrayList<Rectangle> bloquesDanio = new ArrayList<>();
@@ -22,8 +23,10 @@ public class GestorNivel {
         public ArrayList<Palanca> palancas = new ArrayList<>();
         public ArrayList<Rectangle> puertas = new ArrayList<>();
         public ArrayList<Rectangle> bloquesDesbloqueo = new ArrayList<>();
+        public ArrayList<Point> spawnsJefe = new ArrayList<>();
     }
     
+    //lee el archivo csv y parsea los bloques de la sala
     public static ContenidoNivel cargarNivel(String rutaArchivo) {
         ContenidoNivel nivel = new ContenidoNivel();
         int tamanioBloque = 40;
@@ -31,7 +34,7 @@ public class GestorNivel {
         File archivo = new File(rutaArchivo);
         System.out.println("Buscando archivo en: " + archivo.getAbsolutePath());
         
-        if(!archivo.exists()) {
+        if (!archivo.exists()) {
             System.err.println("El archivo no existe en esta ruta.");
             return nivel;
         }
@@ -42,73 +45,56 @@ public class GestorNivel {
             
             while ((linea = br.readLine()) != null) {
                 linea = linea.trim();
-                if(linea.isEmpty()) {
+                if (linea.isEmpty()) {
                     continue;
                 }
                 
                 String[] valores = linea.split("[,\\s]+");
                 
-                for(int columnas = 0; columnas < valores.length; columnas++) {
+                for (int columnas = 0; columnas < valores.length; columnas++) {
                     int tipo = Integer.parseInt(valores[columnas]);
                     int posX = columnas * tamanioBloque;
                     int posY = fila * tamanioBloque;
                     
-                    
-                    if(tipo == 1) { //plataforma sólida
+                    if (tipo == 1) { // plataforma solida
                         nivel.plataformas.add(new Rectangle(posX, posY, tamanioBloque, tamanioBloque));
-                    }
-                    
-                    else if(tipo == 2) {    //danio
+                    } else if (tipo == 2) { //danio
                         nivel.bloquesDanio.add(new Rectangle(posX, posY, tamanioBloque, tamanioBloque));
-                    }
-                    
-                    else if(tipo == 3) {    //muerte
+                    } else if (tipo == 3) { //muerte
                         nivel.bloquesMuerte.add(new Rectangle(posX, posY, tamanioBloque, tamanioBloque));
-                    }
-                    
-                    else if(tipo == 4) {    //enemigoSpawn
+                    } else if (tipo == 4) { //spawn enemigo
                         nivel.spawnsEnemigos.add(new Point(posX, posY));
-                    }
-                    
-                    else if (tipo == 5) {
+                    } else if (tipo == 5) { //moneda
                         int tamMoneda = 16;
-                        int offsetX = (tamanioBloque - tamMoneda) / 2; // Centrado horizontal
-                        int offsetY = (tamanioBloque - tamMoneda) / 2; // Centrado vertical
+                        int offsetX = (tamanioBloque - tamMoneda) / 2;
+                        int offsetY = (tamanioBloque - tamMoneda) / 2;
                         nivel.monedas.add(new Rectangle(posX + offsetX, posY + offsetY, tamMoneda, tamMoneda));
-                    }
-                    else if (tipo == 6) {
+                    } else if (tipo == 6) { //palanca
                         int tamPalanca = 30;
                         int offsetX = (tamanioBloque - tamPalanca) / 2;
                         int offsetY = tamanioBloque - tamPalanca;
                         nivel.palancas.add(new Palanca(posX + offsetX, posY + offsetY, tamPalanca, tamPalanca));
-                    }
-                    
-                    else if (tipo == 7 || tipo == 8) {
-
+                    } else if (tipo == 7 || tipo == 8) { //plataforma movil
                         nivel.plataformasMoviles.add(new PlataformaMovil(posX, posY, 80, 20, tipo, 120));
-                    }
-                    else if (tipo == 9) {
-                        // Puerta o barrera sólida de 40x40
+                    } else if (tipo == 9) { //puerta
                         nivel.puertas.add(new Rectangle(posX, posY, tamanioBloque, tamanioBloque));
-                    }
-                    
-                    else if (tipo == 10) {
-                        // Bloque Switch/Reliquia de Desbloqueo (40x40)
+                    } else if (tipo == 10) { //bloque desbloqueo
                         nivel.bloquesDesbloqueo.add(new Rectangle(posX, posY, tamanioBloque, tamanioBloque));
+                    } else if (tipo == 11) { //spawn del jefe
+                        nivel.spawnsJefe.add(new Point(posX, posY));
                     }
                 }
                 fila++;
             }
             
-        }catch (IOException | NumberFormatException e) {
+        } catch (IOException | NumberFormatException e) {
             System.err.println("Error al cargar el nivel: " + e.getMessage());
             e.printStackTrace();
         }
         
         System.out.println("Nivel cargado -> Plataformas: " + nivel.plataformas.size()
-                          +" | Danio " + nivel.bloquesDanio.size()
-                          +" | Muerte: " + nivel.bloquesMuerte.size());
+                          + " | Danio: " + nivel.bloquesDanio.size()
+                          + " | Muerte: " + nivel.bloquesMuerte.size());
         return nivel;
-        
     }
-} 
+}

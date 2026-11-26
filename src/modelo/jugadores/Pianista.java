@@ -1,8 +1,5 @@
 package modelo.jugadores;
 
-import java.awt.Rectangle;
-import java.util.ArrayList;
-import modelo.jugadores.IntegranteBanda;
 import modelo.combate.Proyectil;
 
 public class Pianista extends IntegranteBanda {
@@ -11,10 +8,10 @@ public class Pianista extends IntegranteBanda {
     private int saltosRealizados;
     private final int maxSaltos = 2;
     
-    private int modoInstrumento = 0;    // 0 = piano - 1 = saxo - 2 = bateria
+    private int modoInstrumento = 0; // 0 = piano - 1 = saxo - 2 = bateria
     private final String[] nombresInstrumento = {"Pianista", "Saxofonista", "Baterista"};
 
-    // Banderas de desbloqueo (se activan al interactuar con el bloque 10)
+    // banderas de desbloqueo al interactuar con el bloque 10
     private boolean saxofonDesbloqueado = false;
     private boolean bateriaDesbloqueada = false;
 
@@ -34,9 +31,10 @@ public class Pianista extends IntegranteBanda {
         }
     }
 
+    // gestiona el salto doble del personaje
     public void saltar() {
         if (saltosRealizados < maxSaltos) {
-            setVelocidadY(fuerzaSalto);      // aplicar el impulso
+            setVelocidadY(fuerzaSalto);
             setEnSuelo(false);
             saltosRealizados++;
         }
@@ -63,21 +61,20 @@ public class Pianista extends IntegranteBanda {
         return bateriaDesbloqueada;
     }
 
+    // cambia de instrumento segun los armas desbloqueadas
     public boolean cambiarInstrumento() {
-        int maxModos = 0; // 0 = Solo Piano por defecto
+        int maxModos = 0; // 0 = solo piano por defecto
 
         if (bateriaDesbloqueada) {
-            maxModos = 2; // Piano, Saxofón y Batería
+            maxModos = 2; // piano, saxofon y bateria
         } else if (saxofonDesbloqueado) {
-            maxModos = 1; // Piano y Saxofón
+            maxModos = 1; // piano y saxofon
         }
 
-        // Si solo tiene el Piano disponible, no cambia
         if (maxModos == 0) {
             return false;
         }
 
-        // Alterna entre los modos disponibles
         this.modoInstrumento = (this.modoInstrumento + 1) % (maxModos + 1);
         return true;
     }
@@ -86,6 +83,7 @@ public class Pianista extends IntegranteBanda {
         return nombresInstrumento[modoInstrumento];
     }
     
+    // crea y retorna un nuevo proyectil al disparar
     public Proyectil disparar() {
         if (!puedoDisparar()) {
             return null;
@@ -105,6 +103,7 @@ public class Pianista extends IntegranteBanda {
         this.saltosRealizados = saltosRealizados;
     }
     
+    // resetea la posicion y estado del jugador al reiniciar
     public void reiniciar() {
         setPosX(100);
         setPosY(400);
@@ -120,6 +119,5 @@ public class Pianista extends IntegranteBanda {
         setUltimoDisparo(0);
         
         this.modoInstrumento = 0;
-        // Mantiene saxofonDesbloqueado y bateriaDesbloqueada para no perder las armas al morir en la misma sesión
     }
 }

@@ -9,7 +9,7 @@ public class PlataformaMovil {
     private int ancho;
     private int alto;
     
-    private int tipo; // 7 = Horizontal, 8 = Vertical
+    private int tipo; //7 = horizontal, 8 = vertical
     private int velocidad = 2;
     private int direccion = 1; // 1 o -1
     
@@ -26,20 +26,23 @@ public class PlataformaMovil {
         this.alto = alto;
         this.tipo = tipo;
         
-        if (tipo == 7) { // Horizontal
+        //calcula limites de movimiento segun el tipo
+        if (tipo == 7) { // horizontal
             this.limiteMin = posX - rangoPixeles;
             this.limiteMax = posX + rangoPixeles;
-        } else if (tipo == 8) { // Vertical
+        } else if (tipo == 8) { // vertical
             this.limiteMin = posY - rangoPixeles;
             this.limiteMax = posY + rangoPixeles;
         }
     }
 
+    //actualiza la posicion de la plataforma segun su tipo
     public void actualizar(ArrayList<Rectangle> plataformasFijas) {
         deltaX = 0;
         deltaY = 0;
         
-        if (tipo == 7) { // MOVIMIENTO HORIZONTAL
+        //movimiento horizontal
+        if (tipo == 7) { 
             int siguienteX = posX + (velocidad * direccion);
             Rectangle hitboxSiguiente = new Rectangle(siguienteX, posY, ancho, alto);
             
@@ -53,6 +56,7 @@ public class PlataformaMovil {
                 }
             }
             
+            //si choca o llega al limite cambia de sentido
             if (choco || siguienteX >= limiteMax || siguienteX <= limiteMin) {
                 direccion *= -1;
             } else {
@@ -60,7 +64,8 @@ public class PlataformaMovil {
                 posX = siguienteX;
             }
             
-        } else if (tipo == 8) { // MOVIMIENTO VERTICAL
+        //movimiento vertical
+        } else if (tipo == 8) { 
             int siguienteY = posY + (velocidad * direccion);
             Rectangle hitboxSiguiente = new Rectangle(posX, siguienteY, ancho, alto);
             
@@ -74,6 +79,7 @@ public class PlataformaMovil {
                 }
             }
             
+            //si choca o llega al limite cambia de sentido
             if (choco || siguienteY >= limiteMax || siguienteY <= limiteMin) {
                 direccion *= -1;
             } else {
@@ -90,21 +96,27 @@ public class PlataformaMovil {
     public int getPosX() { 
         return posX; 
     }
+
     public int getPosY() { 
         return posY; 
     }
+
     public int getAncho() { 
         return ancho; 
     }
+
     public int getAlto() { 
         return alto; 
     }
+
     public int getTipo() { 
         return tipo; 
     }
+
     public int getDeltaX() { 
         return deltaX; 
     }
+
     public int getDeltaY() { 
         return deltaY; 
     }

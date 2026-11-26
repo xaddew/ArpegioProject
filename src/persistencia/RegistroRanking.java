@@ -1,6 +1,5 @@
 package persistencia;
 
-
 public class RegistroRanking {
     private String nombre;
     private int vidas;
@@ -18,28 +17,48 @@ public class RegistroRanking {
         this.puntajeTotal = puntajeTotal;
     }
 
-    public String getNombre() { return nombre; }
-    public int getVidas() { return vidas; }
-    public int getMonedas() { return monedas; }
-    public int getTiempoSegundos() { return tiempoSegundos; }
-    public int getEnemigosAsesinados() { return enemigosAsesinados; }
-    public int getPuntajeTotal() { return puntajeTotal; }
+    public String getNombre() { 
+        return nombre; 
+    }
 
+    public int getVidas() { 
+        return vidas; 
+    }
+
+    public int getMonedas() { 
+        return monedas; 
+    }
+
+    public int getTiempoSegundos() { 
+        return tiempoSegundos; 
+    }
+
+    public int getEnemigosAsesinados() { 
+        return enemigosAsesinados; 
+    }
+
+    public int getPuntajeTotal() { 
+        return puntajeTotal; 
+    }
+
+    // convierte el tiempo en segundos a formato mm:ss
     public String getTiempoFormateado() {
         int min = tiempoSegundos / 60;
         int seg = tiempoSegundos % 60;
         return String.format("%02d:%02d", min, seg);
     }
 
-    // Convierte el registro a formato CSV para guardar en archivo
+    // convierte el registro a formato csv para guardar
     public String aCSV() {
         return nombre + ";" + vidas + ";" + monedas + ";" + tiempoSegundos + ";" + enemigosAsesinados + ";" + puntajeTotal;
     }
 
-    // Parsea una línea del CSV a un objeto RegistroRanking
+    // parsea una linea del csv a un objeto RegistroRanking
     public static RegistroRanking desdeCSV(String linea) {
         String[] datos = linea.split(";");
-        if (datos.length < 6) return null;
+        if (datos.length < 6) {
+            return null;
+        }
         return new RegistroRanking(
             datos[0],
             Integer.parseInt(datos[1]),
