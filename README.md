@@ -62,12 +62,12 @@ Open the terminal (CMD, PowerShell, Bash, or the IDE’s terminal) in the projec
 Compile the source code from `src/`:
    ```bash
    mkdir bin
-   javac -encoding UTF-8 -d bin -sourcepath src src/vista/MainWindow.java
+   javac -encoding UTF-8 -d bin -sourcepath src src/vista/VentanaPrincipal.java
    ```
 
 Run the application:
    ```bash
-   java -cp bin vista.MainWindow
+   java -cp bin vista.VentanaPrincipal
    ```
 
 ## Authors
