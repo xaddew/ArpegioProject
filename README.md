@@ -44,9 +44,31 @@ Arpegio/
 ## Compilation and Execution
 
 ### Prerequisites
+
 * **Java Development Kit (JDK):** Version 17 or higher (compatible with JDK 21 / 24).
-* **Recommended IDE:** Apache NetBeans IDE 31.
-* *Tested only on Windows 11*
+* **Recommended IDE:** Apache NetBeans, IntelliJ IDEA.
+
+### Automatic Execution with a `.bat` Script (Windows)
+Simply **double-click** the `ejecutar.bat` file in the project’s root folder, or run it directly from the console (CMD / PowerShell):
+
+```cmd
+ejecutar.bat
+```
+
+### Manual Compilation and Execution of Code in `src/` (Terminal)
+If you prefer to manually compile and run the source code directly from the `src/` folder:
+Open the terminal (CMD, PowerShell, Bash, or the IDE’s terminal) in the project’s root folder.
+
+Compile the source code from `src/`:
+   ```bash
+   mkdir bin
+   javac -encoding UTF-8 -d bin -sourcepath src src/vista/MainWindow.java
+   ```
+
+Run the application:
+   ```bash
+   java -cp bin vista.MainWindow
+   ```
 
 ## Authors
 
