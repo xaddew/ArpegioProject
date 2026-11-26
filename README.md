@@ -2,6 +2,8 @@
 
 **Arpegio** is a 2D platformer and combat video game developed in **Java** using **Java Swing**. The project implements a strict **Model-View-Controller (MVC)** architecture and serves as the final project for the course *Paradigmas de la Programación*.
 
+*This is the preview that was given to the professor; the game isn't quite finished yet, but it's already playable.*
+
 ## Plot
 The Pianista, leader of a jazz band on the verge of breaking up, is transported to a governed abstract world. To return to the real world and reunite the band, the Pianist must traverse **24 interconnected rooms**, overcome traps, and face enemies to rescue his bandmates: the **Saxofonista** and the **Baterista**.
 
